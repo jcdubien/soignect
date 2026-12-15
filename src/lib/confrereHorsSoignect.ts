@@ -7,6 +7,7 @@ import { logTraceEventAttendu } from "@/lib/trace";
 import { modesRedevanceAutorises, normaliserRetrocession } from "@/lib/retrocession";
 import type { RetrocessionMode } from "@prisma/client";
 import { createNotification } from "@/lib/notifications";
+import { territoireDe } from "@/lib/communes";
 
 // Confrère trouvé HORS Soignect, ajouté « à la volée » (24/10) — un titulaire a déjà convenu d'un
 // remplacement ou d'un assistanat en dehors de la plateforme et veut s'en servir pour le contrat.
@@ -213,13 +214,15 @@ export async function activationEnAttente(token: string) {
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
   const u = await prisma.user.findFirst({
     where: { resetToken: token, resetTokenExpiry: { gt: new Date() }, acceptedTermsAt: null },
-    select: { id: true, email: true, profile: { select: { id: true, name: true, rpps: true, numeroOrdre: true, adresse: true, matchesB: { where: { horsSoignect: true }, take: 1, orderBy: { createdAt: "asc" }, select: { id: true, profileA: { select: { name: true } }, missionA: { select: { missionType: true } } } } } } },
+    select: { id: true, email: true, profile: { select: { id: true, name: true, rpps: true, numeroOrdre: true, adresse: true, matchesB: { where: { horsSoignect: true }, take: 1, orderBy: { createdAt: "asc" }, select: { id: true, profileA: { select: { name: true, territoire: true } }, missionA: { select: { missionType: true } } } } } } },
   });
   const m = u?.profile?.matchesB[0];
   if (!u || !m) return null;
   return { userId: u.id, profileId: u.profile!.id, email: emailProvisoire(u.email) ? null : u.email, nom: u.profile!.name ?? "",
     // Sa partie du contrat, telle que le titulaire l'a saisie : il la relit et la complète.
-    identite: { rpps: u.profile!.rpps ?? "", numeroOrdre: u.profile!.numeroOrdre ?? "", adresse: u.profile!.adresse ?? "" }, titulaire: m.profileA.name ?? "Votre confrère", missionType: m.missionA?.missionType ?? null, matchId: m.id };
+    identite: { rpps: u.profile!.rpps ?? "", numeroOrdre: u.profile!.numeroOrdre ?? "", adresse: u.profile!.adresse ?? "" }, titulaire: m.profileA.name ?? "Votre confrère",
+    // Département du TITULAIRE : c'est lui qui situe le contrat, l'invité n'a encore rien déclaré.
+    territoire: territoireDe(m.profileA.territoire), missionType: m.missionA?.missionType ?? null, matchId: m.id };
 }
 
 /** Activation par le confrère lui-même : son email (il peut corriger celui saisi par le titulaire),

@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { activationEnAttente } from "@/lib/confrereHorsSoignect";
+import { LIBELLE_TERRITOIRE } from "@/lib/communes";
 import ActiverClient from "./ActiverClient";
 
 export const dynamic = "force-dynamic";
 // Lien porteur d'un secret : jamais indexé, jamais transmis en référent.
-export const metadata: Metadata = { title: "Activer votre compte | Soignect", robots: { index: false, follow: false }, referrer: "no-referrer" };
+// L'aperçu du lien (WhatsApp, SMS, email) nomme le département du TITULAIRE : le texte de repli
+// du site ne cite plus de territoire (15/12), et un confrère de Martinique lisait « en Guadeloupe ».
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const { token } = await params;
+  const a = await activationEnAttente(token);
+  const base: Metadata = { title: "Activer votre compte | Soignect", robots: { index: false, follow: false }, referrer: "no-referrer" };
+  if (!a) return base;
+  const description = `Soignect, le job board des professionnels de santé en ${LIBELLE_TERRITOIRE[a.territoire]}. ${a.titulaire} vous y a ajouté·e pour préparer votre contrat.`;
+  return { ...base, description, openGraph: { title: "Activer votre compte Soignect", description } };
+}
 
 const LIBELLE: Record<string, string> = { REMPLACEMENT: "votre remplacement", ASSISTANAT: "votre assistanat", COLLABORATION: "votre collaboration" };
 

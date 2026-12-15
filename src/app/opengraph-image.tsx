@@ -16,7 +16,10 @@ export default function Image() {
     // reçoit un lien Soignect y lisait « le job board des kinés ». Les pages de diffusion
     // kiné, elles, gardent leur propre image et leur propre mot : elles s'adressent aux kinés
     // par construction, jusque dans leur URL.
-    titre: "Le job board des professionnels de santé en Guadeloupe",
+    // Sans territoire (15/12) : Soignect couvre la Guadeloupe ET la Martinique, et cette image
+    // sert de repli à toute page sans image propre. Une page liée à un compte nomme le sien
+    // (ex. /activer/[token] : le département du titulaire).
+    titre: "Le job board des professionnels de santé",
     sousTitre: "Remplacement, assistanat, collaboration, salariat. Cabinets et candidats se trouvent en quelques swipes.",
   });
 }

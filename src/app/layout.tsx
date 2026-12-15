@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   // le registre ». Dix infirmiers entrent en bêta — la description ne peut plus nommer les
   // seuls kinésithérapeutes. Elle ne nomme donc plus personne en particulier : énumérer les
   // onze professions ouvertes la rendrait illisible, et en citer deux ferait une hiérarchie.
-  description: "Trouvez votre remplaçant ou votre cabinet en Guadeloupe. Soignect — la plateforme de mise en relation des professionnels de santé.",
+  description: "Trouvez votre remplaçant ou votre cabinet. Soignect — la plateforme de mise en relation des professionnels de santé.",
   openGraph: {
     type: "website",
     siteName: "Soignect",

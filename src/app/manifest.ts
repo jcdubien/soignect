@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Soignect — mise en relation des professionnels de santé",
     short_name: "Soignect",
-    description: "Trouvez votre remplaçant ou votre cabinet en Guadeloupe.",
+    description: "Trouvez votre remplaçant ou votre cabinet.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

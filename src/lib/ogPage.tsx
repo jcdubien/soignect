@@ -72,7 +72,7 @@ export function ogPage(opts: { titre: string; sousTitre: string; badge?: string;
         </div>
 
         <div style={{ display: "flex", justifyContent: "center", fontSize: 22, opacity: 0.82, maxWidth: SAFE, textAlign: "center" }}>
-          {opts.pied ?? "La mise en relation des professionnels de santé en Guadeloupe"}
+          {opts.pied ?? "La mise en relation des professionnels de santé"}
         </div>
       </div>
     ),
