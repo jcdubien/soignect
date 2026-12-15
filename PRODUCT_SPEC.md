@@ -7867,8 +7867,12 @@ suivante.
 - images de partage : nouvelle adresse (`…/opengraph-image/partage`), produites une fois puis
   servies en cache (vérifié : MISS puis HIT, `immutable`).
 
-**Non traité** : l'image de partage de la page d'accueil et sa description disent toujours « en
-Guadeloupe » — à décider avec JC.
+**Textes de repli sans territoire (15/12, 5cfe831)** — l'image de partage racine
+(`src/app/opengraph-image.tsx` : « Le job board des professionnels de santé »), le pied par défaut
+de `ogPage`, la description du `layout` et celle du `manifest` ne nomment plus aucune île. Ils
+servent toute page sans image propre (accueil, connexion, inscription, pages légales) : un
+confrère de Martinique y lisait « en Guadeloupe ». Une page liée à un compte nomme le territoire
+de ce compte (lien d'activation : section 364) ; les pages de diffusion nomment le leur.
 
 ### SECTION 376 — OUVERTURE DE LA MARTINIQUE (28/10, en cours)
 
@@ -8296,6 +8300,12 @@ JC : « il peut être la partie qui signe quand il est remplacé ».
 - **Activation `/activer/[token]`** (90 jours, non indexée) : le confrère choisit son mot de passe,
   accepte lui-même les CGU, choisit les notifications email, puis arrive sur le contrat. Lien à
   usage unique.
+  Aperçu du lien (WhatsApp, SMS, email ; 15/12) : image et description propres à la page, qui
+  nomment le **département du titulaire** (`Profile.territoire`, lu par `activationEnAttente`) —
+  « Le job board des professionnels de santé en Martinique ». Lien invalide ou déjà utilisé :
+  aperçu neutre, sans territoire. Image calculée à chaque aperçu (une lecture en base), pas au
+  build : coût négligeable, ces liens sont rares. Un lien déjà partagé avant le 15/12 garde
+  l'aperçu mis en cache par la plateforme.
 - **Partage du PDF** (page contrat) : « Partager l'aperçu » et « Partager le PDF officiel » ouvrent
   la feuille de partage du système quand le navigateur sait partager un fichier ; sinon le
   téléchargement habituel. Rien ne change pour les autres boutons.
