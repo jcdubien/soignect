@@ -11,10 +11,14 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params;
   const a = await activationEnAttente(token);
-  const base: Metadata = { title: "Activer votre compte | Soignect", robots: { index: false, follow: false }, referrer: "no-referrer" };
+  // og:url = l'adresse de CETTE page. Héritée du layout, elle valait « / » : Facebook et
+  // Messenger reconstruisent l'aperçu depuis og:url et montraient celui de l'accueil (16/12).
+  // L'objet openGraph d'une page REMPLACE celui du layout : type et siteName sont donc redits.
+  const og = { type: "website" as const, siteName: "Soignect", url: `/activer/${token}`, title: "Activer votre compte Soignect" };
+  const base: Metadata = { title: "Activer votre compte | Soignect", robots: { index: false, follow: false }, referrer: "no-referrer", openGraph: og };
   if (!a) return base;
   const description = `Soignect, le job board des professionnels de santé en ${LIBELLE_TERRITOIRE[a.territoire]}. ${a.titulaire} vous y a ajouté·e pour préparer votre contrat.`;
-  return { ...base, description, openGraph: { title: "Activer votre compte Soignect", description } };
+  return { ...base, description, openGraph: { ...og, description } };
 }
 
 const LIBELLE: Record<string, string> = { REMPLACEMENT: "votre remplacement", ASSISTANAT: "votre assistanat", COLLABORATION: "votre collaboration" };

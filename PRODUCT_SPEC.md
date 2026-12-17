@@ -8305,7 +8305,9 @@ JC : « il peut être la partie qui signe quand il est remplacé ».
   « Le job board des professionnels de santé en Martinique ». Lien invalide ou déjà utilisé :
   aperçu neutre, sans territoire. Image calculée à chaque aperçu (une lecture en base), pas au
   build : coût négligeable, ces liens sont rares. Un lien déjà partagé avant le 15/12 garde
-  l'aperçu mis en cache par la plateforme.
+  l'aperçu mis en cache par la plateforme. `og:url` = l'adresse de la page d'activation elle-même (16/12) : héritée du
+  layout, elle valait l'accueil, et Facebook/Messenger, qui reconstruisent l'aperçu depuis
+  `og:url`, montraient celui de l'accueil.
 - **Partage du PDF** (page contrat) : « Partager l'aperçu » et « Partager le PDF officiel » ouvrent
   la feuille de partage du système quand le navigateur sait partager un fichier ; sinon le
   téléchargement habituel. Rien ne change pour les autres boutons.
