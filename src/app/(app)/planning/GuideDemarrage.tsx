@@ -14,8 +14,8 @@ import { envoyer, JSON_HEADERS } from "./envoi";
 //   ① Sa propre ligne — posée d'office par la page (lib/siegeTitulaire), le guide la montre.
 //   ② « Qui travaille avec vous ? » — une ou plusieurs personnes d'un coup, chacune un poste.
 //      « En poste » pose son occupation à partir d'aujourd'hui (sinon la ligne se peindrait
-//      entière en « non couvert » et déclencherait l'alerte rouge) ; « À pourvoir » la laisse
-//      vacante, prête pour une annonce.
+//      entière en « non couvert ») ; « À pourvoir » la laisse vacante, prête pour une annonce —
+//      teinte calme et bandeau d'information, pas d'alerte rouge (modele.posteAPourvoir).
 //   ③ « Une absence à couvrir ? » — mène au formulaire d'annonce pré-rempli (même chemin que
 //      « Poser une annonce » dans le menu d'un poste).
 //

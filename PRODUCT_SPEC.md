@@ -225,6 +225,11 @@ contrat n'a été affecté ». On ne peut pas aller plus loin sans les archives.
 - **En-tête de la frise aligné** : il défilait de la largeur de la colonne de libellés (140 px)
   de moins que les lignes ; mois et repère « auj. » étaient décalés d'autant vers la droite.
 - Annonce posée depuis la ligne du titulaire : plus de titre « Succession poste … ».
+- **Poste à pourvoir sans alerte** (18/12, `modele.posteAPourvoir`) : un poste jamais occupé ni
+  annoncé (aucune période en base, hors ligne du titulaire) n'entre plus dans le bandeau rouge
+  « non couvert dès aujourd'hui » ; sa ligne prend la teinte calme, sans pulsation, et un bandeau
+  bleu d'information (« poste à pourvoir — posez une annonce quand vous êtes prêt ») s'affiche
+  quand aucune alerte ne s'impose. Dès la première période posée, la graduation normale reprend.
 
 ---
 

@@ -344,7 +344,17 @@ export function daysUntil(d: Date): number {
   return Math.ceil((d.getTime() - Date.now()) / 86400000);
 }
 
-export function uncoveredUrgency(gapStart: Date): { cls: string; urgent: boolean; label: string } {
+// Poste « à pourvoir » : jamais occupé ni annoncé (aucune période en base), typiquement posé
+// depuis le guide de démarrage. Sa ligne est vide par construction — ce n'est pas un trou
+// qui s'ouvre dans une couverture, mais une place à proposer. Pas d'alerte rouge ni de
+// pulsation : une teinte calme, et un bandeau d'information (18/12). Dès la première
+// période posée (annonce, occupant), la graduation normale reprend.
+export function posteAPourvoir(p: Pick<PostData, "isOwnerSeat" | "missions">): boolean {
+  return !p.isOwnerSeat && p.missions.length === 0;
+}
+
+export function uncoveredUrgency(gapStart: Date, aPourvoir = false): { cls: string; urgent: boolean; label: string } {
+  if (aPourvoir) return { cls: "bg-[var(--orange-pale)]", urgent: false, label: "À pourvoir — posez une annonce quand vous êtes prêt" };
   const joursAvant = daysUntil(gapStart);
   if (joursAvant <= 30) return { cls: "bg-[var(--corail-signal)]", urgent: true,  label: "Critique — agir maintenant" };
   if (joursAvant <= 90) return { cls: "bg-[var(--orange-vif)]",    urgent: false, label: "À traiter dans les prochaines semaines" };

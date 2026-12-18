@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import ShareActions from "@/components/share/ShareActions";
 import { TYPE_LABEL } from "../ActiveAnnoncesList";
 import { libelleTypePoste } from "@/lib/libellesPoste";
-import { MissionData, PostData, UnlinkedMission, Zoom, ZOOM_DAYS, ZOOM_LABELS, LABEL_WIDTH, assignLanes, RANGE_END, TOTAL_DAYS, BRIQUE_STATUS, SUIVI, estAnnoncePerimee, posteDejaTenu, computeOwnerSeatGaps, computeUncoveredGaps, daysUntil, uncoveredUrgency, mobileWindow, pctIn, MobileBrick, Panel, DropdownState, ConfirmState, toDate, finBrique, dayOffset, fmtDate, monthLabels, buildCreateHref, monthSkipFor, getEffectiveStatus, UncoveredChoiceState } from "./modele";
+import { MissionData, PostData, UnlinkedMission, Zoom, ZOOM_DAYS, ZOOM_LABELS, LABEL_WIDTH, assignLanes, RANGE_END, TOTAL_DAYS, BRIQUE_STATUS, SUIVI, estAnnoncePerimee, posteDejaTenu, computeOwnerSeatGaps, computeUncoveredGaps, daysUntil, uncoveredUrgency, posteAPourvoir, mobileWindow, pctIn, MobileBrick, Panel, DropdownState, ConfirmState, toDate, finBrique, dayOffset, fmtDate, monthLabels, buildCreateHref, monthSkipFor, getEffectiveStatus, UncoveredChoiceState } from "./modele";
 import { EncartPeriodeEcoulee, EncartPosteDejaTenu } from "./encarts";
 import { MobilePostCard, TimelineRow } from "./frise";
 import { PostMenu } from "./PostMenu";
@@ -208,8 +208,11 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
 
   // Bandeau d'alerte — calcul client au chargement (section 47).
   // Postes actifs dont la 1ère zone non couverte tombe dans ≤ 90 jours.
+  // Les postes « à pourvoir » (jamais occupés, voir posteAPourvoir) sortent de l'alerte : ils
+  // ont leur propre bandeau d'information, affiché seulement quand rien d'urgent ne s'impose.
+  const postesAPourvoir = allRows.filter(p => p.isActive && posteAPourvoir(p));
   const alertList = allRows
-    .filter(p => p.isActive)
+    .filter(p => p.isActive && !posteAPourvoir(p))
     .map(p => {
       const gaps = p.isOwnerSeat ? computeOwnerSeatGaps(p.missions) : computeUncoveredGaps(p.missions);
       if (gaps.length === 0) return null;
@@ -261,10 +264,11 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
       (post.isOwnerSeat ? computeOwnerSeatGaps(post.missions) : computeUncoveredGaps(post.missions)).forEach((gap, gi) => {
         const w = mpct(gap.end) - mpct(gap.start);
         if (w <= 0) return;
-        const u = uncoveredUrgency(gap.start);
+        const aPourvoir = posteAPourvoir(post);
+        const u = uncoveredUrgency(gap.start, aPourvoir);
         bricks.push({
           key: `g${gi}`, leftPct: mpct(gap.start), widthPct: w, colorCls: u.cls, urgent: u.urgent,
-          label: "", title: `Non couvert — commence dans ${daysUntil(gap.start)} j`,
+          label: "", title: aPourvoir ? u.label : `Non couvert — commence dans ${daysUntil(gap.start)} j`,
           onClick: () => handleUncoveredClick(post, gap.start),
         });
       });
@@ -342,6 +346,23 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
             className={`ml-auto shrink-0 px-3 py-1 rounded-lg font-bold text-white transition ${
               alertIsRed ? "bg-red-600 hover:bg-red-700" : "bg-orange-500 hover:bg-orange-600"
             }`}
+          >
+            Voir le poste
+          </button>
+        </div>
+      )}
+      {/* Postes à pourvoir — information, pas alerte (18/12). Laissé au bandeau d'alerte
+          quand celui-ci est présent : une seule bande « ce qui appelle une action ». */}
+      {!topAlert && postesAPourvoir.length > 0 && (
+        <div className="flex-shrink-0 flex items-center gap-3 px-4 py-2 text-xs font-medium bg-sky-50 text-sky-900 border-b border-sky-200">
+          <span className="truncate">
+            {postesAPourvoir.length > 1
+              ? `${postesAPourvoir.length} postes à pourvoir — posez une annonce quand vous êtes prêt`
+              : `${postesAPourvoir[0].label} : poste à pourvoir — posez une annonce quand vous êtes prêt`}
+          </span>
+          <button
+            onClick={() => { setDropdown(null); setPanel({ type: "uncovered", post: postesAPourvoir[0] }); }}
+            className="ml-auto shrink-0 px-3 py-1 rounded-lg font-semibold text-sky-900 bg-white border border-sky-300 hover:bg-sky-100 transition"
           >
             Voir le poste
           </button>

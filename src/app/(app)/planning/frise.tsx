@@ -1,6 +1,6 @@
 "use client";
 
-import { MissionData, PostData, LANE_PAD, MOBILE_TRACK_HEIGHT, assignLanes, LANE_PITCH, trackHeightFor, laneStyle, RANGE_END, TOTAL_DAYS, BRIQUE_STATUS, SUIVI, estAnnoncePerimee, computeOwnerSeatGaps, computeUncoveredGaps, daysUntil, uncoveredUrgency, MobileBrick, Panel, toDate, finBrique, dayOffset, fmtDate, getEffectiveStatus } from "./modele";
+import { MissionData, PostData, LANE_PAD, MOBILE_TRACK_HEIGHT, assignLanes, LANE_PITCH, trackHeightFor, laneStyle, RANGE_END, TOTAL_DAYS, BRIQUE_STATUS, SUIVI, estAnnoncePerimee, computeOwnerSeatGaps, computeUncoveredGaps, daysUntil, uncoveredUrgency, posteAPourvoir, MobileBrick, Panel, toDate, finBrique, dayOffset, fmtDate, getEffectiveStatus } from "./modele";
 
 // Carte d'un poste empilée verticalement : barre horizontale compacte des segments
 export function MobilePostCard({ label, bricks, todayPct, onLabelClick }: {
@@ -303,7 +303,7 @@ export function TimelineRow({
               const gRight = Math.min(dayOffset(gap.end), TOTAL_DAYS) * dayWidth;
               const gWidth = gRight - gLeft;
               if (gWidth <= 0) return null;
-              const u = uncoveredUrgency(gap.start);
+              const u = uncoveredUrgency(gap.start, posteAPourvoir(post));
               const gDays = daysUntil(gap.start);
               return (
                 <div
@@ -316,7 +316,7 @@ export function TimelineRow({
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onUncoveredClick(post, gap.start); }
                   }}
-                  title={`Non couvert — commence dans ${gDays} j · ${u.label}`}
+                  title={posteAPourvoir(post) ? u.label : `Non couvert — commence dans ${gDays} j · ${u.label}`}
                 />
               );
             })
