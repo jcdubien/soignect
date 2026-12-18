@@ -14,6 +14,7 @@ import { PostMenu } from "./PostMenu";
 import { UncoveredChoiceModal, ConfirmModal } from "./modales";
 import { SidePanel } from "./panneau";
 import { RattacherAPoste } from "./RattacherAPoste";
+import { envoyer, JSON_HEADERS } from "./envoi";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -105,6 +106,17 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoom, labelWidth, isMobile, winW]);
 
+  // Refus du serveur → fenêtre qui le dit (16/12). Même forme que handleDeleteAbsence, qui
+  // était le seul geste de cet écran à lire la réponse.
+  function signalerRefus(titre: string, message: string) {
+    setConfirmModal({ title: titre, body: message, onConfirm: () => setConfirmModal(null) });
+  }
+  async function agirPuisRafraichir(url: string, init: RequestInit, titre: string, repli: string) {
+    const e = await envoyer(url, init, repli);
+    if (e) { signalerRefus(titre, e); return; }
+    router.refresh();
+  }
+
   // Retirer définitivement un poste (section 55 [3]) — suppression du CabinetPost
   function requestRemovePost(post: PostData) {
     setDropdown(null);
@@ -113,8 +125,7 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
       body: "Le poste et toute sa ligne seront définitivement supprimés du Planning Board. Cette action est irréversible.",
       onConfirm: async () => {
         setConfirmModal(null);
-        await fetch(`/api/cabinet-posts/${post.id}`, { method: "DELETE" });
-        router.refresh();
+        await agirPuisRafraichir(`/api/cabinet-posts/${post.id}`, { method: "DELETE" }, "Suppression impossible", "Le poste n'a pas pu être retiré.");
       },
     });
   }
@@ -141,12 +152,7 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
       body: "Vous êtes sûr ? Cette action suspend le poste et annule toutes les missions liées.",
       onConfirm: async () => {
         setConfirmModal(null);
-        await fetch(`/api/cabinet-posts/${post.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ isActive: false }),
-        });
-        router.refresh();
+        await agirPuisRafraichir(`/api/cabinet-posts/${post.id}`, { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ isActive: false }) }, "Fermeture impossible", "Le poste n'a pas pu être fermé.");
       },
     });
   }
@@ -453,12 +459,7 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
               body: "Cette période sera marquée non disponible à la réservation. Le poste sera suspendu.",
               onConfirm: async () => {
                 setConfirmModal(null);
-                await fetch(`/api/cabinet-posts/${post.id}`, {
-                  method: "PATCH",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ isActive: false }),
-                });
-                router.refresh();
+                await agirPuisRafraichir(`/api/cabinet-posts/${post.id}`, { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ isActive: false }) }, "Fermeture impossible", "La période n'a pas pu être fermée.");
               },
             });
           }}
@@ -766,8 +767,7 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
                             body: `L'annonce « ${m.title} » sera définitivement supprimée. Cette action est irréversible.`,
                             onConfirm: async () => {
                               setConfirmModal(null);
-                              await fetch(`/api/missions/${m.id}`, { method: "DELETE" });
-                              router.refresh();
+                              await agirPuisRafraichir(`/api/missions/${m.id}`, { method: "DELETE" }, "Annulation impossible", "L'annonce n'a pas pu être annulée.");
                             },
                           })}
                           className="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-red-200 text-red-600 hover:bg-red-50 transition"

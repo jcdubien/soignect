@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Button from "@/components/ui/md3/Button";
 import { MissionData, toDate } from "./modele";
+import { envoyer, JSON_HEADERS } from "./envoi";
 
 // ── FORMULAIRE DE PÉRIODE (section 266, extrait du menu de poste) ────────────────────────────
 //
@@ -16,6 +17,9 @@ export function FormulairePeriode({
   mission, onRetour, onDone,
 }: { mission: MissionData; onRetour: () => void; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
+  // Refus du serveur (16/12) — typiquement 422 « la fin est avant le début » : le formulaire
+  // se refermait sans rien enregistrer ni rien dire.
+  const [erreur, setErreur] = useState<string | null>(null);
   const [eName, setEName] = useState(mission.title ?? "");
   const [eStart, setEStart] = useState(toDate(mission.startDate)?.toISOString().slice(0, 10) ?? "");
   const [eFinMode, setEFinMode] = useState<"A" | "B" | "C">(toDate(mission.endDate) ? "A" : "C");
@@ -40,16 +44,18 @@ export function FormulairePeriode({
   async function submit() {
     if (!eStart || busy) return;
     setBusy(true);
+    setErreur(null);
     const title = eName.trim();
-    await fetch(`/api/missions/${mission.id}`, {
+    const e = await envoyer(`/api/missions/${mission.id}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: JSON_HEADERS,
       body: JSON.stringify({
         ...(title.length >= 3 ? { title } : {}),
         startDate: new Date(eStart).toISOString(),
         endDate: computeEnd(),
       }),
-    });
+    }, "Les dates n'ont pas pu être enregistrées.");
+    if (e) { setErreur(e); setBusy(false); return; }
     onDone();
   }
 
@@ -98,6 +104,9 @@ export function FormulairePeriode({
         )}
         {eFinMode === "C" && <p className="text-xs text-gray-400">Durée indéterminée (pas de date de fin).</p>}
       </div>
+      {erreur && (
+        <p role="alert" className="text-[12px] leading-snug text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-2">{erreur}</p>
+      )}
       <div className="flex gap-2 pt-1">
         <Button variant="outlined" onClick={onRetour} className="flex-1 !py-2.5">Retour</Button>
         <Button onClick={submit} disabled={!eStart || busy} className="flex-1 !py-2.5">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ABSENCE_OPTIONS } from "./modele";
+import { envoyer, JSON_HEADERS } from "./envoi";
 
 // ── Formulaire déclaration d'absence ──────────────────────────────────────────
 
@@ -105,6 +106,7 @@ export function AddPostForm({ onClose, onCreated, isEmployeur }: { onClose: () =
   const [dureeNum, setDureeNum] = useState("");           // mode B
   const [dureeUnit, setDureeUnit] = useState<"jours" | "semaines" | "mois">("mois"); // mode B
   const [loading, setLoading] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
 
   // Calcule la date de fin effective selon le mode choisi
   function computeEndDate(): string | null {
@@ -124,16 +126,18 @@ export function AddPostForm({ onClose, onCreated, isEmployeur }: { onClose: () =
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    await fetch("/api/cabinet-posts", {
+    setErreur(null);
+    const refus = await envoyer("/api/cabinet-posts", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: JSON_HEADERS,
       body: JSON.stringify({
         label: label.trim(),
         postType,
         startDate: startDate ? new Date(startDate).toISOString() : undefined,
         endDate: computeEndDate(),
       }),
-    });
+    }, "Le poste n'a pas pu être créé.");
+    if (refus) { setErreur(refus); setLoading(false); return; }
     onCreated();
   }
 
@@ -255,6 +259,9 @@ export function AddPostForm({ onClose, onCreated, isEmployeur }: { onClose: () =
           </p>
         )}
       </div>
+      {erreur && (
+        <p role="alert" className="text-[12px] leading-snug text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-2">{erreur}</p>
+      )}
       <div className="flex gap-2 pt-1">
         <button type="button" onClick={onClose} className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-500">Annuler</button>
         <button type="submit" disabled={loading || !label.trim()} className="md3-ripple flex-1 py-2.5 bg-kine-600 text-white rounded-xl text-sm font-bold disabled:opacity-40">

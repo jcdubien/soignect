@@ -9,6 +9,7 @@ import { MissionData, estAnnoncePerimee, posteDejaTenu, DropdownState, toDate, f
 import { EncartPeriodeEcoulee, EncartPosteDejaTenu } from "./encarts";
 import { FormulairePeriode } from "./FormulairePeriode";
 import { PostAssistantLink, SuiviMission, SuiviPoste } from "./panneau";
+import { envoyer, JSON_HEADERS } from "./envoi";
 
 // ── Menu à 3 choix au clic sur un poste (section 55) ─────────────────────────────
 
@@ -38,6 +39,16 @@ export function PostMenu({
   const { mission, post } = dropdown;
   const [step, setStep] = useState<"menu" | "presence" | "preavis" | "modifier" | "renommer" | "annuler_annonce" | "retour">("menu");
   const [busy, setBusy] = useState(false);
+  // Motif d'un refus du serveur (16/12) : affiché en tête du menu, quelle que soit l'étape.
+  // Sans lui, un refus refermait le menu sans rien changer — « le clic ne fait rien ».
+  const [erreur, setErreur] = useState<string | null>(null);
+  async function agir(url: string, init: RequestInit, repli: string) {
+    setBusy(true);
+    setErreur(null);
+    const e = await envoyer(url, init, repli);
+    if (e) { setErreur(e); setBusy(false); return; }
+    onDone();
+  }
 
   // Cas 2 (section CRUD annonce) — une annonce est active sur la période cliquée :
   // annonce publiée (briqueStatus stocké RECHERCHE), pas encore confirmée par contrat.
@@ -69,9 +80,7 @@ export function PostMenu({
   // DELETE — "Annuler l'annonce" : supprime l'annonce (pas le poste). Timeline resync.
   async function submitAnnulerAnnonce() {
     if (!mission || busy) return;
-    setBusy(true);
-    await fetch(`/api/missions/${mission.id}`, { method: "DELETE" });
-    onDone();
+    await agir(`/api/missions/${mission.id}`, { method: "DELETE" }, "L'annonce n'a pas pu être annulée.");
   }
 
   // [✎] Renommer ce poste (item 6 / section 65) — PATCH CabinetPost.label
@@ -79,13 +88,7 @@ export function PostMenu({
   async function submitRenommer() {
     const trimmed = newLabel.trim();
     if (!trimmed || busy) return;
-    setBusy(true);
-    await fetch(`/api/cabinet-posts/${post.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ label: trimmed }),
-    });
-    onDone();
+    await agir(`/api/cabinet-posts/${post.id}`, { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ label: trimmed }) }, "Le poste n'a pas pu être renommé.");
   }
 
   // Une brique CONFIRME/OCCUPE sans date de fin = occupation en durée indéterminée
@@ -102,54 +105,34 @@ export function PostMenu({
   // `isActive` est faux, la page publique répond 404 et le lien partagé ne mène nulle part.
   async function submitRepublier() {
     if (!mission || busy) return;
-    setBusy(true);
-    await fetch(`/api/missions/${mission.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isActive: true }),
-    });
-    onDone();
+    await agir(`/api/missions/${mission.id}`, { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ isActive: true }) }, "L'annonce n'a pas pu être republiée.");
   }
 
   // Retour en arrière depuis une annonce en ligne : la période passe en FERME — « je ne
   // cherche plus personne ». Distinct de submitFermer, dont le toggle renvoie vers CONFIRME.
   async function submitFermerPeriode() {
     if (!mission || busy) return;
-    setBusy(true);
-    await fetch(`/api/missions/${mission.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ briqueStatus: "FERME" }),
-    });
-    onDone();
+    await agir(`/api/missions/${mission.id}`, { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ briqueStatus: "FERME" }) }, "La période n'a pas pu être fermée.");
   }
 
   // [5] Fermer temporairement — marque la période FERME (grisé hachuré), pas de suppression
   const isFerme = mission?.briqueStatus === "FERME";
   async function submitFermer() {
     if (!mission || busy) return;
-    setBusy(true);
-    await fetch(`/api/missions/${mission.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ briqueStatus: isFerme ? "CONFIRME" : "FERME" }),
-    });
-    onDone();
+    await agir(`/api/missions/${mission.id}`, { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ briqueStatus: isFerme ? "CONFIRME" : "FERME" }) }, isFerme ? "La période n'a pas pu être rouverte." : "La période n'a pas pu être fermée.");
   }
 
   async function submitPresence() {
     if (!pStart || busy) return;
-    setBusy(true);
-    await fetch(`/api/cabinet-posts/${post.id}/presence`, {
+    await agir(`/api/cabinet-posts/${post.id}/presence`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: JSON_HEADERS,
       body: JSON.stringify({
         practitionerName: pName.trim() || undefined,
         startDate: new Date(pStart).toISOString(),
         endDate: pEnd ? new Date(pEnd).toISOString() : null,
       }),
-    });
-    onDone();
+    }, "L'occupation n'a pas pu être enregistrée.");
   }
 
   // ── METTRE FIN À UNE OCCUPATION (sections 6 et 276) ─────────────────────────────────────
@@ -235,6 +218,12 @@ export function PostMenu({
             return occupant ? <div className="mt-2"><EncartPosteDejaTenu occupant={occupant} /></div> : null;
           })()}
         </div>
+
+        {erreur && (
+          <p role="alert" className="mb-3 text-[12px] leading-snug text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-2">
+            {erreur}
+          </p>
+        )}
 
         {/* ── Cas 1 (section 64) — aucune annonce active : menu inchangé ── */}
         {step === "menu" && !isAnnonceActive && (
@@ -348,14 +337,17 @@ export function PostMenu({
                 Voir le détail
               </Button>
             )}
-            {/* Suppression définitive du poste entier */}
-            <Button
-              variant="outlined"
-              onClick={onRetirer}
-              className="w-full !py-2.5 !border-red-200 !text-red-600 hover:!bg-red-50"
-            >
-              Retirer ce poste
-            </Button>
+            {/* Suppression définitive du poste entier. Jamais sur la ligne du titulaire : le
+                serveur la refuse (409), le bouton ne menait qu'à un refus muet (16/12). */}
+            {!post.isOwnerSeat && (
+              <Button
+                variant="outlined"
+                onClick={onRetirer}
+                className="w-full !py-2.5 !border-red-200 !text-red-600 hover:!bg-red-50"
+              >
+                Retirer ce poste
+              </Button>
+            )}
             <Button variant="text" onClick={onClose} className="w-full !py-2 !text-gray-400 hover:!bg-gray-50">Annuler</Button>
           </div>
         )}
@@ -409,9 +401,13 @@ export function PostMenu({
             <Button variant="outlined" onClick={() => setStep("presence")} className="w-full !py-2.5">
               Occupation externe (hors Soignect)
             </Button>
-            <Button variant="outlined" onClick={submitFermer} disabled={busy} className="w-full !py-2.5">
-              {isFerme ? "Rouvrir cette période" : "Fermer temporairement"}
-            </Button>
+            {/* Même garde qu'au cas 1 (section 276) : une annonce qui a des candidats en cours est
+                ENGAGÉE, le serveur refuse d'y écrire FERME (409). Le bouton restait offert ici. */}
+            {!estEngagee && (
+              <Button variant="outlined" onClick={submitFermer} disabled={busy} className="w-full !py-2.5">
+                {isFerme ? "Rouvrir cette période" : "Fermer temporairement"}
+              </Button>
+            )}
             {/* DELETE — annuler l'annonce (jamais le poste) */}
             <Button
               variant="outlined"
@@ -422,13 +418,15 @@ export function PostMenu({
             </Button>
             {/* Suppression définitive du POSTE entier (section 156) — manquait ici : un poste
                 occupé/en recrutement ne pouvait pas être supprimé, seulement son annonce. */}
-            <Button
-              variant="outlined"
-              onClick={onRetirer}
-              className="w-full !py-2.5 !border-red-300 !text-red-700 hover:!bg-red-50"
-            >
-              Retirer ce poste
-            </Button>
+            {!post.isOwnerSeat && (
+              <Button
+                variant="outlined"
+                onClick={onRetirer}
+                className="w-full !py-2.5 !border-red-300 !text-red-700 hover:!bg-red-50"
+              >
+                Retirer ce poste
+              </Button>
+            )}
             <Button variant="text" onClick={onClose} className="w-full !py-2 !text-gray-400 hover:!bg-gray-50">Fermer</Button>
           </div>
         )}
