@@ -15,6 +15,7 @@ import { UncoveredChoiceModal, ConfirmModal } from "./modales";
 import { SidePanel } from "./panneau";
 import { RattacherAPoste } from "./RattacherAPoste";
 import { envoyer, JSON_HEADERS } from "./envoi";
+import { GuideDemarrage } from "./GuideDemarrage";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -24,11 +25,12 @@ interface Props {
   cabinetName: string;
   isEmployeur: boolean;
   unlinkedMissions: UnlinkedMission[];
+  guide: "equipe" | "absence" | null;
 }
 
 // ── PlanningBoard principal ────────────────────────────────────────────────────
 
-export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinkedMissions }: Props) {
+export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinkedMissions, guide }: Props) {
   const router = useRouter();
 
   // Annonces à mettre à jour, POSTES ET NON RATTACHÉES CONFONDUS — une seule liste, un seul
@@ -100,7 +102,9 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
       // (sections 87 + 90) : 90% pour le futur, sans passer sous le label figé.
       const target = Math.max(0, todayOff - (el.clientWidth - labelWidth) * 0.1);
       el.scrollLeft = target;
-      if (scrollRef.current) scrollRef.current.scrollLeft = Math.max(0, target - labelWidth);
+      // Même défilement que les lignes, SANS retrancher la colonne de libellés (16/12) : voir
+      // la synchronisation ci-dessous.
+      if (scrollRef.current) scrollRef.current.scrollLeft = el.scrollLeft;
     });
     return () => cancelAnimationFrame(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -572,6 +576,8 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
         </div>
       </div>
 
+      {guide && <GuideDemarrage etape={guide} posts={posts} isEmployeur={isEmployeur} />}
+
       {/* ── Corps : timeline + panel ── */}
       <div className="flex flex-1 min-h-0 overflow-hidden">
 
@@ -603,7 +609,8 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
           <div className="flex flex-shrink-0 border-b border-gray-200 bg-white">
             <div style={{ width: labelWidth, flexShrink: 0 }} className="border-r border-gray-100 bg-gray-50" />
             <div className="overflow-hidden flex-1" ref={scrollRef}>
-              <div className="relative h-7" style={{ width: totalWidth }}>
+              {/* +24 : le `pr-6` des lignes, pour que l'en-tête puisse défiler aussi loin qu'elles. */}
+              <div className="relative h-7" style={{ width: totalWidth + 24 }}>
                 {mLabels.map((m) => {
                   // Item 7 : en vue condensée, 1 mois sur 2/3 ; janvier toujours affiché (changement d'année)
                   if (m.index % monthSkip !== 0 && !m.isYearStart) return null;
@@ -637,8 +644,15 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
             ref={rowsScrollRef}
             className="flex-1 overflow-y-auto overflow-x-auto pr-6"
             onScroll={(e) => {
-              // Synchronise l'en-tête des mois avec le défilement horizontal des lignes
-              if (scrollRef.current) scrollRef.current.scrollLeft = Math.max(0, e.currentTarget.scrollLeft - labelWidth);
+              // Synchronise l'en-tête des mois avec le défilement horizontal des lignes.
+              // DÉFILEMENT IDENTIQUE (16/12). Le jour t est à `libellés + t·dayWidth − s` à
+              // l'écran dans les deux zones : dans les lignes, la colonne de libellés fait
+              // partie du contenu qui défile (elle reste visible par `sticky`) ; dans l'en-tête,
+              // elle est un bloc fixe hors du défilement. Les deux se compensent : l'en-tête doit
+              // défiler EXACTEMENT comme les lignes. Retrancher la largeur des libellés décalait
+              // mois et repère « auj. » de 140 px vers la droite — constaté le 16/12, « auj. »
+              // à 387 px et le trait d'aujourd'hui des lignes à 246 px.
+              if (scrollRef.current) scrollRef.current.scrollLeft = e.currentTarget.scrollLeft;
             }}
           >
             <div style={{ minWidth: totalWidth + labelWidth }}>

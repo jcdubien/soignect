@@ -1,3 +1,4 @@
+import { assurerSiegeTitulaire } from "@/lib/siegeTitulaire";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -40,20 +41,7 @@ export async function POST(req: NextRequest) {
   // L'absence se pose sur le SIÈGE du détenteur du compte (section 188) : c'est une période
   // de sa ligne de planning, plus un objet à part. Créé à la volée si absent (compte antérieur
   // à la reprise, ou cabinet créé avant que l'inscription ne le pose).
-  const profile = await prisma.profile.findUnique({ where: { id: profileId }, select: { name: true } });
-  let seat = await prisma.cabinetPost.findFirst({
-    where: { cabinetId: profileId, isOwnerSeat: true },
-    select: { id: true },
-  });
-  if (!seat) {
-    seat = await prisma.cabinetPost.create({
-      data: {
-        cabinetId: profileId, label: profile?.name ?? "Titulaire",
-        postType: "TITULAIRE", isOwnerSeat: true, noticeMonths: 0,
-      },
-      select: { id: true },
-    });
-  }
+  const seat = await assurerSiegeTitulaire(profileId);
 
   const mission = await prisma.mission.create({
     data: {

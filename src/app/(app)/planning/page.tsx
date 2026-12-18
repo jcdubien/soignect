@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import PlanningBoard from "./PlanningBoard";
 import { logTraceEvent } from "@/lib/trace";
 import { avecDatesDuContrat } from "@/lib/contrats/datesSignees";
+import { assurerSiegeTitulaire } from "@/lib/siegeTitulaire";
 
 export const dynamic = "force-dynamic";
 
-export default async function PlanningPage() {
+export default async function PlanningPage({ searchParams }: { searchParams: Promise<{ guide?: string }> }) {
+  const { guide } = await searchParams;
   const session = await auth();
   if (!session?.user?.profileId) redirect("/login");
 
@@ -24,6 +26,11 @@ export default async function PlanningPage() {
     where: { id: profileId },
     select: { name: true, isEmployeur: true, titulaireKind: true },
   });
+  const isEmployeur = (profile?.isEmployeur ?? false) || profile?.titulaireKind === "STRUCTURE";
+
+  // Sa propre ligne, dès l'ouverture (16/12) : elle n'apparaissait qu'à la première absence.
+  // Cabinet libéral seulement — un établissement n'occupe pas de poste dans son planning.
+  if (!isEmployeur) await assurerSiegeTitulaire(profileId);
 
   // Charger tous les postes + leurs missions actives + matchs associés
   const postsBruts = await prisma.cabinetPost.findMany({
@@ -88,8 +95,14 @@ export default async function PlanningPage() {
       //
       // `PlanningBoard` affirmait déjà l'équivalence en commentaire — « isEmployeur ⇔
       // titulaireKind === STRUCTURE » — sans que rien ne la garantisse ici.
-      isEmployeur={(profile?.isEmployeur ?? false) || profile?.titulaireKind === "STRUCTURE"}
+      isEmployeur={isEmployeur}
       unlinkedMissions={unlinkedMissions}
+      // Guide de démarrage (16/12) : un Planning encore vierge — aucun poste en dehors de sa
+      // propre ligne, aucune période posée, aucune annonce. `?guide=absence` le rouvre sur sa
+      // dernière étape juste après la création des postes, qui rend le Planning non vierge.
+      guide={guide === "absence" ? "absence" : (
+        posts.every((p) => p.isOwnerSeat && p.missions.length === 0) && unlinkedMissions.length === 0 ? "equipe" : null
+      )}
     />
   );
 }

@@ -203,6 +203,29 @@ signatures jamais enregistrées — `CONTRACT_SIGNED` du 18/07 (remplacement) et
 conclusion est « aucun contrat concerné retrouvable dans les données actuelles », pas « aucun
 contrat n'a été affecté ». On ne peut pas aller plus loin sans les archives.
 
+
+### Planning — démarrage et fiabilité (16/12)
+
+- **Ligne du titulaire posée d'office** (`lib/siegeTitulaire`) : à l'ouverture du Planning d'un
+  cabinet libéral, et toujours à la première absence déclarée. Elle n'existait avant qu'après une
+  absence, et le nouveau titulaire ne se voyait pas dans son propre Planning. Les établissements
+  n'en ont pas.
+- **Guide de démarrage** (`planning/GuideDemarrage`) sur un Planning vierge (aucun poste hors sa
+  ligne, aucune période, aucune annonce) : ① sa ligne ✓ ; ② « Qui travaille avec vous ? »,
+  plusieurs personnes d'un coup (nom, type — assistant, collaborateur, associé ; CDD, CDI, stage,
+  vacation pour un établissement —, « En poste » qui pose l'occupation dès aujourd'hui ou « À
+  pourvoir ») ; ③ « Une absence à couvrir ? » (qui, du, au) qui ouvre le formulaire d'annonce
+  pré-rempli. `?guide=absence` enchaîne ③ après ②. « Passer » est retenu par le navigateur.
+  Essai `essai_guide` (schéma supprimé) : deux postes créés, annonce de remplacement pré-remplie
+  du 11 au 24/01/2027.
+- **Refus du serveur affichés** (`planning/envoi`) : douze gestes du Planning rafraîchissaient
+  sans lire la réponse, et un refus (409 période engagée, 409 ligne du titulaire, 422 fin avant
+  début) donnait un « clic qui ne fait rien ». « Retirer ce poste » n'est plus offert sur la ligne
+  du titulaire, ni « Fermer temporairement » sur une annonce qui a des candidats en cours.
+- **En-tête de la frise aligné** : il défilait de la largeur de la colonne de libellés (140 px)
+  de moins que les lignes ; mois et repère « auj. » étaient décalés d'autant vers la droite.
+- Annonce posée depuis la ligne du titulaire : plus de titre « Succession poste … ».
+
 ---
 
 ### Professions ouvertes (21/11)

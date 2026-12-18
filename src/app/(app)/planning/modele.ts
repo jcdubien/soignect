@@ -485,7 +485,9 @@ export function buildCreateHref(opts: { postType: string; postId: string; postLa
   if (opts.isOwnerSeat) params.set("seatOnly", "1");
   if (opts.postId && opts.postId !== "self") params.set("cabinetPostId", opts.postId);
   // Titre suggéré "Succession poste [nom]" (section 92) — éditable par le titulaire
-  if (opts.postLabel && opts.postId !== "self") params.set("title", `Succession poste ${opts.postLabel}`);
+  // Pas sur le siège du titulaire (16/12) : on y cherche le remplaçant d'une ABSENCE, pas un
+  // successeur — « Succession poste Cabinet X » y était faux.
+  if (opts.postLabel && opts.postId !== "self" && !opts.isOwnerSeat) params.set("title", `Succession poste ${opts.postLabel}`);
   return `/missions/create?${params.toString()}`;
 }
 
