@@ -100,6 +100,9 @@ export default async function AdminDiffusionPage() {
     <div className="max-w-3xl mx-auto w-full px-4 py-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Diffusion</h1>
+        <a href="/admin/diffusion/annonces" className="mt-1 inline-block text-sm font-semibold text-kine-700 hover:underline">
+          Liens des annonces du mois, par profession et département →
+        </a>
         <p className="text-gray-500 text-sm mt-1">
           Pages d&apos;entrée publiques · lien, partage et fréquentation
         </p>

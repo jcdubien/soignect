@@ -133,6 +133,14 @@ Trois pages, factorisées par {profession × territoire} dans `lib/pagesDiffusio
 La préposition voyage avec le territoire, pas avec le gabarit. Les trois sont tracées
 (`LANDING_VIEW`, humains et robots distingués) et rassemblées dans `/admin/diffusion`.
 
+**Annonces du mois** (18/12, `/admin/diffusion/annonces?mois=AAAA-MM`) : liens publics absolus
+(`cheminPartageAnnonce`, avec version pour la vignette) des annonces créées dans le mois (heure des
+Antilles) et **encore en ligne** (`offreOuverteLe`, même prédicat que `/annonce/[id]` et le
+sitemap : une annonce pourvue, échue ou retirée rendrait une 404). Rangées par profession de
+l'auteur, puis par département (Guadeloupe, Martinique) ; copie d'un lien ou d'un bloc
+« profession — département » prêt à coller (une ligne par annonce, lien en fin de ligne). Le
+nombre d'annonces du mois qui ne sont plus en ligne est donné à part. Navigation mois par mois.
+
 **`/venir-en-guadeloupe` n'a jamais existé.** Seul le prompt avait été rédigé ; un ✅ de suivi
 a laissé croire pendant des jours qu'une page était en ligne. La décision du 03/08 est de ne
 pas la construire.

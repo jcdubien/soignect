@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const NAV = [
   { href: "/admin/stats", label: "Statistiques" },
   { href: "/admin/diffusion", label: "Diffusion" },
+  { href: "/admin/diffusion/annonces", label: "Annonces du mois" },
   { href: "/admin/users", label: "Utilisateurs" },
   { href: "/admin/whatsapp", label: "Pack WhatsApp" },
   { href: "/admin/profiles", label: "Profils" },
@@ -25,6 +26,8 @@ const NAV = [
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  // L'entrée la plus précise gagne : /admin/diffusion/annonces ne surligne pas aussi « Diffusion ».
+  const actif = NAV.map((i) => i.href).filter((h) => pathname.startsWith(h)).sort((a, b) => b.length - a.length)[0];
 
   // Sur MOBILE, cette barre latérale était simplement `hidden sm:flex` — invisible sous 640 px,
   // et SANS AUCUN REMPLACEMENT. Un administrateur sur téléphone n'avait donc aucun moyen de
@@ -38,7 +41,7 @@ export default function AdminSidebar() {
             key={item.href}
             href={item.href}
             className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
-              pathname.startsWith(item.href)
+              item.href === actif
                 ? "bg-red-50 text-red-700 border border-red-200"
                 : "text-gray-600 bg-gray-50 border border-transparent"
             }`}
@@ -58,7 +61,7 @@ export default function AdminSidebar() {
             key={item.href}
             href={item.href}
             className={`block px-3 py-2 rounded-lg text-sm font-medium transition ${
-              pathname.startsWith(item.href)
+              item.href === actif
                 ? "bg-red-50 text-red-700"
                 : "text-gray-600 hover:bg-gray-50"
             }`}
