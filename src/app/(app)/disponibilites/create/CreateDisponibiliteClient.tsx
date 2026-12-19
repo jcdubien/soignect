@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { pourIle, type ExemplesPublication } from "@/lib/exemplesPublication";
 import { professionLabel, libelleOrdre, mentionExerciceCoordonne } from "@/lib/professions";
+import { ChoixPratiques } from "@/components/ChoixPratiques";
 import { assistanceIADisponible } from "@/lib/annonceAI";
 import { useAllerAuxChamps } from "@/lib/useAllerAuxChamps";
 import { AssistanceIA, useAssistanceIA } from "@/components/publication/AssistanceIA";
@@ -1012,6 +1013,10 @@ export default function CreateDisponibiliteClient({
             </span>
           </span>
         </label>
+
+        {/* Pratiques de la spécialité (médecins, 19/12) — rien pour les autres professions. */}
+        <ChoixPratiques profession={profession} cote="candidat" valeurs={form.specialties}
+          onChange={(v) => setForm({ ...form, specialties: v })} />
 
         {/* ── Ouverture au salariat (section 154) — déclarative depuis la section 378 : elle ne
              filtre plus le fil, elle s'affiche aux établissements ── */}

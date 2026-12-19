@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { fmtDateUTC } from "@/lib/contrats/date";
-import { libelleOrdre, articleNonInstallation } from "@/lib/professions";
+import { libelleOrdre, articleNonInstallation, estSpecialisteMedical } from "@/lib/professions";
 import { contratFourniParEmployeur } from "@/lib/contrats/gabaritsSalarie";
 import type { PeriodeContrat, SourcePeriode } from "@/lib/contrats/periode";
 import { CONTRAT_RESTE_LE_VOTRE } from "@/lib/contrats/gabaritsSalarie";
@@ -274,6 +274,9 @@ export default function ContratPage() {
   const [dureeAns,     setDureeAns]     = useState(2);
   const [periodeEssai, setPeriodeEssai] = useState(false);
   const [retrocessionPct, setRetrocessionPct] = useState(70);
+  // Spécialiste médical sans taux d'annonce (19/12) : aucun taux n'est proposé. Tant que le
+  // curseur n'a pas bougé, rien ne part et le contrat l'imprime en blanc.
+  const [tauxAChoisir, setTauxAChoisir] = useState(false);
   // Assiette de la rétrocession (09/11) — « encaissés » (CNOMK) par défaut, « réalisés » au choix.
   const [assiette, setAssiette] = useState<OptionAssiette>("ENCAISSES");
   // Mode de REDEVANCE porté par l'ANNONCE (sections 293, 296 — assistanat et collaboration
@@ -416,6 +419,7 @@ export default function ContratPage() {
         // Défaut selon le type : un mois pour un remplacement, le 5 du mois suivant sinon.
         setDelaiPaiementJours(delaiPaiementJoursParDefaut(d.missionType));
         if (d.retrocessionPct) setRetrocessionPct(d.retrocessionPct);
+        else if (estSpecialisteMedical(d.profession)) setTauxAChoisir(true);
         if (d.retrocession) setRetrocession(d.retrocession);
         if (d.redevancePct) setRedevancePct(d.redevancePct);
         // Pré-remplissage de la période : la valeur retenue par la route de génération, calculée
@@ -586,7 +590,7 @@ export default function ContratPage() {
     if (montrePeriodeEssaiLiberale) params.set("periodeEssai", String(periodeEssai));
     if (montreRayon)        params.set("rayonKm",  String(rayonKm));
     if (montreDureeAns)     params.set("dureeAns", String(dureeAns));
-    if (montreRetrocession) params.set("retrocessionPct", String(retrocessionPct));
+    if (montreRetrocession && !tauxAChoisir) params.set("retrocessionPct", String(retrocessionPct));
     // Le défaut ne se transmet pas : les termes déjà figés restent identiques octet pour octet.
     if (montreRetrocession && assiette !== "ENCAISSES") params.set("assiette", assiette);
     if (montreRedevance)    params.set("redevancePct",    String(redevancePct));
@@ -1036,6 +1040,7 @@ export default function ContratPage() {
       : gMed
       ? `Reversé au remplaçant : ${t.get("retrocessionPct")} % des honoraires perçus et à percevoir, en fin de remplacement`
       : `Rétrocession au remplaçant : ${t.get("retrocessionPct")} % des honoraires ${t.get("assiette") === "REALISES" ? "des actes réalisés" : "encaissés"}`);
+    if (gMed && !t.has("retrocessionPct")) lignesResume.push("Taux reversé au remplaçant : non fixé — en blanc dans le contrat");
     if (t.get("nonInstallation") === "RENONCIATION") lignesResume.push("Non-installation : le remplacé renonce à l'interdiction (art. 8, option 2)");
     if (t.get("arbitrage") === "UNIQUE") lignesResume.push("Arbitrage : arbitre unique, appel possible");
     if (t.get("arbitrage") === "TROIS") lignesResume.push("Arbitrage : trois arbitres, sans appel");
@@ -1721,15 +1726,20 @@ export default function ContratPage() {
             </label>
             <div className="flex items-center gap-3">
               <input
-                type="range" min={50} max={90} step={5}
+                type="range" min={estMedecinRempl ? 20 : 50} max={90} step={5}
                 value={retrocessionPct}
-                onChange={e => setRetrocessionPct(Number(e.target.value))}
-                className="flex-1 accent-kine-600"
+                onChange={e => { setRetrocessionPct(Number(e.target.value)); setTauxAChoisir(false); }}
+                className={`flex-1 accent-kine-600 ${tauxAChoisir ? "opacity-40" : ""}`}
               />
               <span className="w-16 text-center text-sm font-bold text-kine-700 bg-kine-50 rounded-xl px-2 py-1">
-                {retrocessionPct}%
+                {tauxAChoisir ? "—" : `${retrocessionPct}%`}
               </span>
             </div>
+            {tauxAChoisir && (
+              <p className="text-xs text-amber-700 mt-1">
+                L&apos;annonce ne fixe pas de taux et il n&apos;y a pas de taux usuel commun aux spécialités : déplacez le curseur pour le choisir. Sans choix, il reste en blanc dans le contrat.
+              </p>
+            )}
             {!estOrtho && !estMedecinRempl && (<>
             <label className="block text-sm font-semibold text-gray-800 mt-4 mb-1">Base de la rétrocession</label>
             <select value={assiette} onChange={e => setAssiette(e.target.value as OptionAssiette)}

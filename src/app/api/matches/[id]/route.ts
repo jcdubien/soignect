@@ -177,6 +177,7 @@ export async function PATCH(
     bioTinder: cabinetMission.bioTinder ?? cabinetMission.profile.bioTinder,
     bio: cabinetMission.profile.bio,
     specialties: cabinetMission.specialties,
+    estPoste: true,
     startDate: cabinetMission.startDate,
     endDate: cabinetMission.endDate,
     minMonths: cabinetMission.minMonths,

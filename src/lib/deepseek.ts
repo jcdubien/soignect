@@ -1,12 +1,16 @@
 // ── Système de scoring affinité 0-100 (Sprint 3) ─────────────────────────────
 
 import { zoneOfCommune, type ZoneGeo } from "@/lib/communes";
+import { couverturePratiques } from "@/lib/pratiquesMedicales";
 import { socleFor, BONUS, joursDeSouplesse, HORIZON_DEMARRAGE_JOURS, type BonusKey } from "@/lib/compatibilite";
 
 export interface AffinityInput {
   bioTinder?: string | null;
   bio?: string | null;
   specialties?: string[];
+  /** Vrai sur l'annonce d'un CABINET (le poste) : c'est sa liste de pratiques qui sert de
+   *  référence à `couverturePratiques`. Absent des deux côtés : recouvrement symétrique. */
+  estPoste?: boolean;
   startDate?: Date | string | null;
   endDate?: Date | string | null;
   minMonths?: number | null;
@@ -41,6 +45,9 @@ export interface AffinityResult {
     // Plafond effectif du socle après renormalisation (100 − bonus en jeu). Sans lui, la lecture
     // qualitative ne peut pas savoir sur quelle échelle « dates: 24 » doit être jugé.
     socleMax: number;
+    /** Médecins : % des pratiques du poste couvertes par le candidat — absent si l'un des
+     *  deux côtés n'en a coché aucune. Informatif : déjà compté dans `bio`. */
+    pratiques?: number;
   };
 }
 
@@ -236,7 +243,15 @@ export async function computeAffinityScore(
 
   const datesRaw = scoreDates(mission, swiper);                             // 0-35
   const geoRaw   = scoreGeo(swiper, mission);                              // 0-25
-  const bioRaw   = await scoreBio(swiper, mission, options?.skipDeepSeek);  // 0-30
+  const bioDs    = await scoreBio(swiper, mission, options?.skipDeepSeek);  // 0-30
+
+  // PRATIQUES (médecins, 19/12) : quand les deux côtés ont coché leurs pratiques, elles
+  // comptent pour moitié dans l'affinité de profil, à côté de la lecture des textes. On reste
+  // DANS la composante « bio » : le budget des bonus validé le 06/08 n'est pas touché, et une
+  // profession sans liste garde exactement son score d'avant.
+  const [poste, candidat] = swiper.estPoste ? [swiper, mission] : [mission, swiper];
+  const couverture = couverturePratiques(poste.specialties, candidat.specialties, Boolean(swiper.estPoste || mission.estPoste));
+  const bioRaw = couverture === null ? bioDs : Math.round(bioDs / 2 + couverture * 15);
 
   const dates = Math.round((datesRaw / 35) * socle.dates * echelle);
   const geo   = Math.round((geoRaw   / 25) * socle.geo   * echelle);
@@ -258,6 +273,9 @@ export async function computeAffinityScore(
   return {
     total,
     weightProfile: label,
-    details: { dates, geo, bio, logement, vehicule, secretariat, coordination, socleMax },
+    details: {
+      dates, geo, bio, logement, vehicule, secretariat, coordination, socleMax,
+      ...(couverture !== null ? { pratiques: Math.round(couverture * 100) } : {}),
+    },
   };
 }

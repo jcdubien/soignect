@@ -1,4 +1,5 @@
 import { modesRedevanceAutorises, normaliserRetrocession } from "@/lib/retrocession";
+import { filtrerPratiques } from "@/lib/pratiquesMedicales";
 import { NextRequest, NextResponse } from "next/server";
 import { genererEtStockerVignette, effacerVignette } from "@/lib/vignetteStockage";
 import { auth } from "@/lib/auth";
@@ -178,6 +179,8 @@ export async function PATCH(
     where: { id },
     data: {
       ...rest,
+      // Pratiques médicales (19/12) : seulement les libellés de la liste de la spécialité.
+      ...(rest.specialties !== undefined && { specialties: filtrerPratiques(proprioProfession, rest.specialties) }),
       ...zonageRecalcule,
       startDate: startDate ? new Date(startDate) : startDate,
       endDate: endDate ? new Date(endDate) : endDate,

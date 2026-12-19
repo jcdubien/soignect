@@ -158,6 +158,70 @@ export const MEDECIN_GENERALISTE: Profession = {
   employeurs: "centres de santé, hôpitaux, cliniques",
 };
 
+// Spécialités en pénurie (19/12) : chacune sa page, ses mots et ses pratiques (lib/pratiquesMedicales).
+// Mêmes modèles CNOM que la médecine générale. Deux portes : chercheur de poste et cabinet — une
+// MSP recrute rarement un spécialiste, la page n'aurait rien à promettre.
+export const OPHTALMOLOGUE: Profession = {
+  singulier: "ophtalmologue",
+  pluriel: "ophtalmologues",
+  court: "ophtalmologue",
+  discipline: "ophtalmologie",
+  slug: "ophtalmologue",
+  enumBase: ProfessionDb.MEDECIN_OPHTALMOLOGIE,
+  unSingulier: "un ophtalmologue",
+  deSingulier: "d'ophtalmologue",
+  deCourt: "d'ophtalmologue",
+  contratPreRempli: "modèle de contrat de remplacement du CNOM pré-rempli",
+  modeleContrat: "le modèle de contrat de remplacement du Conseil national de l'Ordre des médecins",
+  courtPluriel: "ophtalmologues",
+  employeurs: "cliniques, hôpitaux, centres de santé",
+};
+export const PSYCHIATRE: Profession = {
+  singulier: "psychiatre",
+  pluriel: "psychiatres",
+  court: "psychiatre",
+  discipline: "psychiatrie",
+  slug: "psychiatre",
+  enumBase: ProfessionDb.MEDECIN_PSYCHIATRIE,
+  unSingulier: "un psychiatre",
+  deSingulier: "de psychiatre",
+  deCourt: "de psychiatre",
+  contratPreRempli: "modèle de contrat de remplacement du CNOM pré-rempli",
+  modeleContrat: "le modèle de contrat de remplacement du Conseil national de l'Ordre des médecins",
+  courtPluriel: "psychiatres",
+  employeurs: "hôpitaux, CMP, cliniques",
+};
+export const PEDIATRE: Profession = {
+  singulier: "pédiatre",
+  pluriel: "pédiatres",
+  court: "pédiatre",
+  discipline: "pédiatrie",
+  slug: "pediatre",
+  enumBase: ProfessionDb.MEDECIN_PEDIATRIE,
+  unSingulier: "un pédiatre",
+  deSingulier: "de pédiatre",
+  deCourt: "de pédiatre",
+  contratPreRempli: "modèle de contrat de remplacement du CNOM pré-rempli",
+  modeleContrat: "le modèle de contrat de remplacement du Conseil national de l'Ordre des médecins",
+  courtPluriel: "pédiatres",
+  employeurs: "hôpitaux, cliniques, PMI, CAMSP",
+};
+export const GYNECOLOGUE: Profession = {
+  singulier: "gynécologue",
+  pluriel: "gynécologues",
+  court: "gynécologue",
+  discipline: "gynécologie",
+  slug: "gynecologue",
+  enumBase: ProfessionDb.MEDECIN_GYNECOLOGIE,
+  unSingulier: "un gynécologue",
+  deSingulier: "de gynécologue",
+  deCourt: "de gynécologue",
+  contratPreRempli: "modèle de contrat de remplacement du CNOM pré-rempli",
+  modeleContrat: "le modèle de contrat de remplacement du Conseil national de l'Ordre des médecins",
+  courtPluriel: "gynécologues",
+  employeurs: "cliniques, hôpitaux, centres de santé",
+};
+
 // ── LES TYPES DE POSTE SE DÉRIVENT DES CONTRATS, ILS NE S'ÉCRIVENT PAS (section 299) ────────
 //
 // Les textes nommaient « assistanat » en dur. L'assistanat n'existe pas chez les infirmiers
@@ -255,6 +319,10 @@ export const VOCABULAIRE_PROFESSION: Partial<Record<ProfessionDb, Profession>> =
   [ProfessionDb.AIDE_SOIGNANT]: AIDE_SOIGNANT,
   [ProfessionDb.ORTHOPHONISTE]: ORTHOPHONISTE,
   [ProfessionDb.MEDECIN_GENERALISTE]: MEDECIN_GENERALISTE,
+  [ProfessionDb.MEDECIN_OPHTALMOLOGIE]: OPHTALMOLOGUE,
+  [ProfessionDb.MEDECIN_PSYCHIATRIE]: PSYCHIATRE,
+  [ProfessionDb.MEDECIN_PEDIATRIE]: PEDIATRE,
+  [ProfessionDb.MEDECIN_GYNECOLOGIE]: GYNECOLOGUE,
 };
 
 export function libelleProfession(valeur: ProfessionDb): string {
@@ -714,6 +782,9 @@ function pagesDuDepartement(territoire: Territoire): PagePubliee[] {
     ...[PORTES.CHERCHEUR, PORTES.CABINET, PORTES.MAISON_DE_SANTE].map((porte) => ({
       porte, profession: MEDECIN_GENERALISTE, territoire,
     })),
+    // Spécialités en pénurie (19/12) : chercheur de poste et cabinet.
+    ...[OPHTALMOLOGUE, PSYCHIATRE, PEDIATRE, GYNECOLOGUE].flatMap((profession) =>
+      [PORTES.CHERCHEUR, PORTES.CABINET].map((porte) => ({ porte, profession, territoire }))),
   ];
 }
 

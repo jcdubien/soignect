@@ -195,6 +195,14 @@ export function lectureQualitative(details: Record<string, number | string> | nu
   // Avantages : mentionnés seulement quand ils sont ACQUIS — une absence de logement n'est pas
   // un défaut de compatibilité, c'est simplement l'ordinaire. Un critère non demandé par le
   // candidat vaut 0 ici comme un critère demandé mais non proposé : dans les deux cas, rien à dire.
+  // Pratiques (médecins, 19/12) : dites seulement quand les deux côtés en ont coché.
+  const pratiques = Number(details.pratiques ?? NaN);
+  if (Number.isFinite(pratiques)) {
+    const t: Ton = pratiques >= 75 ? "fort" : pratiques >= 40 ? "moyen" : "faible";
+    mentions.push({ cle: "pratiques", ton: t,
+      texte: t === "fort" ? "Pratiques du poste couvertes" : t === "moyen" ? "Pratiques en partie couvertes" : "Pratiques peu couvertes" });
+  }
+
   for (const cle of ["coordination", "logement", "vehicule", "secretariat"] as const) {
     if (Number(details[cle] ?? 0) > 0) mentions.push({ cle, texte: MENTIONS_BONUS[cle], ton: "fort" });
   }

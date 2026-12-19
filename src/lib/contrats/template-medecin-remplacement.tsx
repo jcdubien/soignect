@@ -77,7 +77,7 @@ export function buildRemplacementMedecinPdf(data: ContractDataRemplacementMedeci
     generatedAt, signatureTitulaireImg, signatureRemplacantImg, draft } = data;
 
   const etudiant = variante === "ETUDIANT";
-  const pct = Math.min(100, Math.max(0, retrocessionPct));
+  const pct = retrocessionPct === null ? blanc("[…]") : Math.min(100, Math.max(0, retrocessionPct));
   const lieuCabinet = remplace.adresse?.trim() || remplace.location || blanc("[adresse du cabinet]");
   const duree = dureeRemplacement(startDate, endDate) ?? blanc("[durée]");
   const nomX = remplace.name || blanc("[Nom du médecin remplacé]");

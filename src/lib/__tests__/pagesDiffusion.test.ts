@@ -24,7 +24,7 @@ test("les 13 chemins historiques sont servis, à l'identique", () => {
 test("la Martinique reçoit le même jeu de pages que la Guadeloupe", () => {
   const gp = chemins.filter((c) => c.endsWith("-guadeloupe")).map((c) => c.replace(/-guadeloupe$/, ""));
   const mq = chemins.filter((c) => c.endsWith("-martinique")).map((c) => c.replace(/-martinique$/, ""));
-  assert.equal(mq.length, 17); // 11 + trois portes orthophonistes (21/11) + trois généralistes (19/12)
+  assert.equal(mq.length, 25); // 11 + 3 orthophonistes (21/11) + 3 généralistes + 2 × 4 spécialités (19/12)
   assert.deepEqual([...mq].sort(), [...gp].sort());
 });
 
@@ -118,4 +118,11 @@ test("médecins généralistes : trois portes libérales, remplacement seul, mod
     ...PORTES.CHERCHEUR.basDePage(MEDECIN_GENERALISTE, t).paragraphes].join(" ");
   assert.doesNotMatch(textes, /collaboration|assistanat/i);
   assert.doesNotMatch(textes, /médecin généralistes/);
+});
+
+test("spécialités médicales en pénurie : une page chacune, pluriels justes", () => {
+  for (const c of ["/remplacement-ophtalmologue-guadeloupe", "/recrutement-psychiatre-martinique", "/remplacement-pediatre-martinique", "/recrutement-gynecologue-guadeloupe"]) {
+    assert.ok(chemins.includes(c), c);
+  }
+  assert.ok(!chemins.includes("/remplacement-cardiologue-guadeloupe"));
 });

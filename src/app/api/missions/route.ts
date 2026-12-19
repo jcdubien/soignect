@@ -1,4 +1,5 @@
 import { modesRedevanceAutorises, normaliserRetrocession } from "@/lib/retrocession";
+import { filtrerPratiques } from "@/lib/pratiquesMedicales";
 import { NextRequest, NextResponse } from "next/server";
 import { genererEtStockerVignette } from "@/lib/vignetteStockage";
 import { auth } from "@/lib/auth";
@@ -327,7 +328,8 @@ export async function POST(req: NextRequest) {
       description,
       location,
       zones: zones ?? [],
-      specialties,
+      // Pratiques médicales (19/12) : seulement les libellés de la liste de la spécialité.
+      specialties: filtrerPratiques(me?.profession, specialties),
       startDate: startDate ?? null,
       endDate: endDate ?? null,
       minMonths,

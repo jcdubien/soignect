@@ -406,7 +406,8 @@ export interface ContractDataRemplacementMedecin extends SignatureImages {
   endDate: string | null;
   /** Art. 2 : jours ou demi-journées d'un remplacement régulier de courte durée. Vide = rien. */
   joursReguliers: string;
-  retrocessionPct: number;
+  /** null = taux non fixé (spécialiste sans taux d'annonce) : imprimé en blanc à compléter. */
+  retrocessionPct: number | null;
   /** Art. 8 : option 1 (zone d'interdiction en rayon) ou option 2 (le remplacé renonce). */
   nonInstallation: "RAYON" | "RENONCIATION";
   rayonKm: number;

@@ -10,6 +10,7 @@ import { bioLimitFor } from "@/lib/bio";
 import Link from "next/link";
 import ReprendreTexte from "@/components/missions/ReprendreTexte";
 import { mentionExerciceCoordonne } from "@/lib/professions";
+import { ChoixPratiques } from "@/components/ChoixPratiques";
 import { contratFourniParEmployeur } from "@/lib/contrats/gabaritsSalarie";
 import { assistanceIADisponible } from "@/lib/annonceAI";
 import { useAllerAuxChamps } from "@/lib/useAllerAuxChamps";
@@ -1431,6 +1432,10 @@ export default function CreateMissionClient({ typesContractualisables, salariatC
           </span>
         </span>
       </label>
+
+      {/* Pratiques de la spécialité (médecins, 19/12) — rien pour les autres professions. */}
+      <ChoixPratiques profession={profession} cote="poste" valeurs={form.specialties}
+        onChange={(v) => setForm({ ...form, specialties: v })} />
       </>)}
     </>
   );

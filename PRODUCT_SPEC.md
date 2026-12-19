@@ -286,7 +286,7 @@ public d'un coup ; éteint, rien n'en paraît.
 | Infirmiers | remplacement (2 variantes), collaboration (CNOI) ; CDD et CDI salariés | remplacement, recrutement, emploi, maison-de-santé |
 | Aides-soignants | aucun : contrat de l'employeur | candidat salarié, emploi |
 | **Orthophonistes** | **remplacement seul**, contrat-type FNO (avril 2026) | remplacement, recrutement, maison-de-santé |
-| **Médecins** (10 marchés : généraliste + 9 spécialités) | **remplacement seul**, modèles CNOM (MAJ 10/09/2020) : remplaçant docteur ou étudiant licencié | généraliste seul : remplacement, recrutement, maison-de-santé |
+| **Médecins** (10 professions distinctes : généraliste + 9 spécialités) | **remplacement seul**, modèles CNOM (MAJ 10/09/2020) : remplaçant docteur ou étudiant licencié | généraliste : remplacement, recrutement, maison-de-santé ; ophtalmologue, psychiatre, pédiatre, gynécologue : remplacement, recrutement |
 
 Orthophonistes : pas d'ordre — aucun numéro ordinal demandé ni imprimé (`aUnNumeroOrdre`), le RPPS
 reste exigé. Collaboration et assistanat s'ouvriront avec les modèles FNO correspondants
@@ -304,6 +304,20 @@ repris : la clause d'« autre activité » du remplaçant docteur (annexe négoc
 communiquer au conseil départemental avant le début (mention en pied de page). Le numéro
 ordinal s'imprime « N° d'inscription au Tableau ». Collaboration libérale (modèle CNOM publié)
 non transcrite : pas publiable. Pas d'APL médecins importée, donc pas de priorité territoriale.
+
+Chaque spécialité médicale est une profession à part entière : fil, mise en relation et pages
+sont cloisonnés (un ophtalmologue ne voit que l'ophtalmologie). Ce qui distingue en plus les
+besoins (19/12) :
+- **Pratiques** (`lib/pratiquesMedicales`) : une liste fermée par spécialité (généraliste :
+  visites, gardes, sans rendez-vous… ; ophtalmo : OCT, laser, IVT, cataracte, orthoptiste… ;
+  spécialistes : « Secteur 2 / OPTAM »). Le cabinet coche ce que le poste comporte, le candidat
+  ce qu'il pratique ; stockées dans `Mission.specialties` (pas de migration), filtrées par le
+  serveur. Au score : quand les deux côtés ont coché, la part des pratiques du poste couvertes
+  par le candidat compte pour moitié dans la composante « bio » (budget des bonus inchangé) ;
+  mention « Pratiques du poste couvertes / en partie / peu couvertes ».
+- **Taux** : aucun taux de rétrocession proposé par défaut à un spécialiste — celui de
+  l'annonce, sinon à choisir au curseur (20 à 90 %), sinon blanc dans le contrat. Le généraliste
+  garde 70 % par défaut.
 
 ## PARTIE II — PARCOURS UTILISATEUR
 

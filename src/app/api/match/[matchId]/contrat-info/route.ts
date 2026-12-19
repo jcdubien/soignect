@@ -1,3 +1,4 @@
+import { estSpecialisteMedical } from "@/lib/professions";
 import { NextRequest, NextResponse } from "next/server";
 import { contratSalarie, natureDuContrat, modelesDuMatch } from "@/lib/contrats/registre";
 import { auth } from "@/lib/auth";
@@ -85,8 +86,10 @@ export async function GET(_req: NextRequest, { params }: Params) {
   // calcul partait de `missionA`, dont l'ordre A/B ne dit rien du rôle : sur `cmsvtatr` l'écran
   // annonçait « Assistanat libéral » et « aucun modèle », quand la route produisait un CDI.
   const missionType = typeDeMissionDuContrat(missionTitulaire, missionCandidat);
+  // Spécialiste médical (19/12) : aucun taux par défaut — null, l'écran le fait saisir.
   const retrocessionPct =
-    missionTitulaire?.retrocessionRate ?? missionCandidat?.retrocessionRate ?? 70;
+    missionTitulaire?.retrocessionRate ?? missionCandidat?.retrocessionRate
+    ?? (estSpecialisteMedical(profilTitulaire.profession) ? null : 70);
 
   // Complétude de l'identité contractuelle (section 150) des deux parties.
   const missingSelf  = missingContractLabels(myProfile);

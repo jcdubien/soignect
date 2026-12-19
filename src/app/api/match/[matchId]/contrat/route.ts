@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { professionLabel } from "@/lib/professions";
+import { professionLabel, estSpecialisteMedical } from "@/lib/professions";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { renderToBuffer } from "@react-pdf/renderer";
@@ -805,7 +805,13 @@ export async function GET(req: NextRequest, { params }: Params) {
       startDate: periode.debut,
       endDate:   periode.fin,
       joursReguliers: texte("joursReguliers", 200),
-      retrocessionPct: Math.min(100, Math.max(0, Number.isFinite(retrocessionPct) ? retrocessionPct : 70)),
+      // Spécialiste sans taux transmis ni taux d'annonce : blanc à compléter, pas 70 % (19/12).
+      retrocessionPct: (() => {
+        const brut = sp.get("retrocessionPct") ?? missionTitulaire?.retrocessionRate
+          ?? (estSpecialisteMedical(profileTitulaire.profession) ? null : 70);
+        const n = brut === null ? NaN : parseInt(String(brut), 10);
+        return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : null;
+      })(),
       nonInstallation: choix("nonInstallation", ["RAYON", "RENONCIATION"] as const, "RAYON"),
       rayonKm,
       arbitrage: choix("arbitrage", ["AUCUN", "UNIQUE", "TROIS"] as const, "AUCUN"),

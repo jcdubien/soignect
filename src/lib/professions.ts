@@ -28,6 +28,13 @@ export function estMedecin(p?: string | null): boolean {
   return (MEDECINS as readonly string[]).includes(p ?? "");
 }
 
+/** Médecin spécialiste (hors médecine générale) — pas de taux de rétrocession proposé par
+ *  défaut (19/12) : avec un plateau technique, le taux usuel n'a rien à voir avec celui d'un
+ *  généraliste. Il vient de l'annonce, sinon il est à saisir. */
+export function estSpecialisteMedical(p?: string | null): boolean {
+  return estMedecin(p) && p !== "MEDECIN_GENERALISTE";
+}
+
 /** La même valeur pour les dix marchés médicaux — une seule écriture, dix entrées. */
 function pourTousLesMedecins<T>(valeur: T): Record<ProfessionMedecin, T> {
   return Object.fromEntries(MEDECINS.map((m) => [m, valeur])) as Record<ProfessionMedecin, T>;
