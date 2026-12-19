@@ -238,7 +238,9 @@ contrat n'a été affecté ». On ne peut pas aller plus loin sans les archives.
   période ni annonce (même critère que le guide), avec inscription, dernière ouverture du Planning
   (trace PLANNING_ACTIVE) et filtre « jamais ouvert / ouvert, resté vide ». Contact à la main :
   courriel pré-rempli (mailto) et, si la personne l'a autorisé, WhatsApp (motif `planning`, numéro
-  servi au clic par /api/admin/whatsapp, ouverture tracée et affichée).
+  servi au clic par /api/admin/whatsapp, ouverture tracée et affichée). Comptes d'essai et
+  administrateurs écartés (`lib/compteTest` : sous-adresse d'un compte existant, adresse
+  `test@`/`essai@`…, nom contenant « test » ou « essai »).
 
 ---
 

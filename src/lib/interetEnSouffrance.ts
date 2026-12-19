@@ -5,6 +5,7 @@ import { adresseEnvoyable, EVENT_RELANCE } from "@/lib/relancePublication";
 import { sendInteretEnSouffranceEmail } from "@/lib/email";
 import { contratFourniParEmployeur } from "@/lib/contrats/gabaritsSalarie";
 import { quiAttend, type QuiAttend } from "@/lib/libellesPoste";
+import { estSousAdresseDUnAutreCompte } from "@/lib/compteTest";
 
 // ── DES CABINETS ATTENDENT DES DATES, ET PERSONNE NE LE SAIT (section 290) ───────────────────
 //
@@ -42,10 +43,7 @@ export const FENETRE_SILENCE_JOURS = 7;
  * Une sous-adresse dont la base n'a PAS de compte reste un destinataire normal — quelqu'un peut
  * parfaitement s'inscrire avec un alias sans avoir d'autre compte ici.
  */
-function estSousAdresseDUnAutreCompte(email: string, toutesLesAdresses: Set<string>): boolean {
-  const m = email.toLowerCase().match(/^([^+@]+)\+[^@]*@(.+)$/);
-  return m ? toutesLesAdresses.has(`${m[1]}@${m[2]}`) : false;
-}
+// La règle vit dans lib/compteTest (partagée avec /admin/planning, 18/12).
 
 export interface CibleSouffrance {
   profileId: string;

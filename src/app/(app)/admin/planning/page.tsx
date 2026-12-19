@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { exigerAdmin } from "@/lib/exigerAdmin";
 import { LIBELLE_TERRITOIRE, territoireDe } from "@/lib/communes";
+import { estCompteTest } from "@/lib/compteTest";
 import PlanningsVidesClient from "./PlanningsVidesClient";
 
 export const dynamic = "force-dynamic";
@@ -11,10 +12,13 @@ export const dynamic = "force-dynamic";
 // vaut mieux qu'un rappel automatique. Le numéro ne descend pas ici (voir /api/admin/whatsapp).
 export default async function AdminPlanningsVidesPage() {
   await exigerAdmin();
-  const titulaires = await prisma.profile.findMany({
+  // Comptes d'essai et administrateurs écartés (18/12) : personne à contacter là-dedans.
+  const toutesLesAdresses = new Set((await prisma.user.findMany({ select: { email: true } })).map((u) => u.email.toLowerCase()));
+  const candidats = await prisma.profile.findMany({
     where: {
       type: "TITULAIRE",
       isActive: true,
+      user: { role: { not: "ADMIN" } },
       cabinetPosts: { none: { OR: [{ isOwnerSeat: false }, { missions: { some: {} } }] } },
       missions: { none: {} },
     },
@@ -24,6 +28,7 @@ export default async function AdminPlanningsVidesPage() {
       user: { select: { id: true, email: true, whatsappOptIn: true, phone: true } },
     },
   });
+  const titulaires = candidats.filter((t) => !estCompteTest({ email: t.user.email, nom: t.name }, toutesLesAdresses));
   const ids = titulaires.map((t) => t.id);
   const [ouvertures, contacts] = await Promise.all([
     prisma.traceEvent.groupBy({
