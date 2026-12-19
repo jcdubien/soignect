@@ -11,6 +11,7 @@ import { buildRemplacementInfirmierAutorisePdf } from "@/lib/contrats/template-i
 import { buildRemplacementInfirmierConfrerePdf } from "@/lib/contrats/template-infirmier-remplacement-confrere";
 import { buildCollaborationInfirmierPdf } from "@/lib/contrats/template-infirmier-collaboration";
 import { buildRemplacementOrthophonistePdf } from "@/lib/contrats/template-orthophoniste-remplacement";
+import { buildRemplacementMedecinPdf } from "@/lib/contrats/template-medecin-remplacement";
 import { gabaritsPour } from "@/lib/contrats/gabarits";
 import { contratSalarie, natureDuContrat } from "@/lib/contrats/registre";
 import { buildInfirmierSalariatCddPdf } from "@/lib/contrats/template-infirmier-salariat-cdd";
@@ -790,6 +791,31 @@ export async function GET(req: NextRequest, { params }: Params) {
       generatedAt, signatureTitulaireImg, signatureRemplacantImg, draft: isDraft,
     });
     filename = "contrat-remplacement-orthophoniste.pdf";
+  } else if (gabarit.id === "MEDECIN_REMPLACEMENT_DOCTEUR" || gabarit.id === "MEDECIN_REMPLACEMENT_ETUDIANT") {
+    // Modèles CNOM (19/12). Le taux est la part qui revient au remplaçant, comme ailleurs (repli :
+    // celui de l'annonce, puis 70 %) ; le modèle n'en fixe aucun.
+    const choix = <T extends string>(cle: string, permis: readonly T[], defaut: T): T => {
+      const v = sp.get(cle) as T | null;
+      return v && permis.includes(v) ? v : defaut;
+    };
+    element = buildRemplacementMedecinPdf({
+      remplace: titulaireParty, remplacant: autreParty,
+      variante: gabarit.id === "MEDECIN_REMPLACEMENT_ETUDIANT" ? "ETUDIANT" : "DOCTEUR",
+      qualite: professionLabel(profileTitulaire.profession, "contrat"),
+      startDate: periode.debut,
+      endDate:   periode.fin,
+      joursReguliers: texte("joursReguliers", 200),
+      retrocessionPct: Math.min(100, Math.max(0, Number.isFinite(retrocessionPct) ? retrocessionPct : 70)),
+      nonInstallation: choix("nonInstallation", ["RAYON", "RENONCIATION"] as const, "RAYON"),
+      rayonKm,
+      arbitrage: choix("arbitrage", ["AUCUN", "UNIQUE", "TROIS"] as const, "AUCUN"),
+      urssafRemplacant:   texte("urssafRemplacant", 40),
+      licenceNumero:      texte("licenceNumero", 60),
+      licenceDelivreePar: texte("licenceDelivreePar", 120),
+      licenceValidite:    texte("licenceValidite", 40),
+      generatedAt, signatureTitulaireImg, signatureRemplacantImg, draft: isDraft,
+    });
+    filename = "contrat-remplacement-medecin.pdf";
   } else if (missionType === MissionType.REMPLACEMENT) {
     element = buildRemplacementPdf({
       remplace: titulaireParty, remplacant: autreParty,

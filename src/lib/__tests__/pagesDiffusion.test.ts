@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  PAGES_PUBLIEES, PORTES, TERRITOIRES, KINESITHERAPEUTE, INFIRMIER, AIDE_SOIGNANT, ORTHOPHONISTE,
+  PAGES_PUBLIEES, PORTES, TERRITOIRES, KINESITHERAPEUTE, INFIRMIER, AIDE_SOIGNANT, ORTHOPHONISTE, MEDECIN_GENERALISTE,
   cheminPage, cleTracePage, pagePublieeDuSlug, lienInscription, metadonneesPage,
 } from "../pagesDiffusion";
 
@@ -24,7 +24,7 @@ test("les 13 chemins historiques sont servis, à l'identique", () => {
 test("la Martinique reçoit le même jeu de pages que la Guadeloupe", () => {
   const gp = chemins.filter((c) => c.endsWith("-guadeloupe")).map((c) => c.replace(/-guadeloupe$/, ""));
   const mq = chemins.filter((c) => c.endsWith("-martinique")).map((c) => c.replace(/-martinique$/, ""));
-  assert.equal(mq.length, 14); // 11 + les trois portes orthophonistes (21/11)
+  assert.equal(mq.length, 17); // 11 + trois portes orthophonistes (21/11) + trois généralistes (19/12)
   assert.deepEqual([...mq].sort(), [...gp].sort());
 });
 
@@ -106,4 +106,16 @@ test("orthophonistes (21/11) : trois portes libérales, et aucune forme de poste
   ].join(" ");
   assert.doesNotMatch(textes, /collaborat|assistanat/i);
   assert.match(PORTES.CABINET.accroche(ORTHOPHONISTE, t), /^Publiez votre poste et voyez qui s'y intéresse\. Remplacement de quelques semaines : /);
+});
+
+test("médecins généralistes : trois portes libérales, remplacement seul, modèle CNOM", () => {
+  for (const c of ["/remplacement-medecin-generaliste-guadeloupe", "/recrutement-medecin-generaliste-martinique", "/maison-de-sante-medecin-generaliste-guadeloupe"]) {
+    assert.ok(chemins.includes(c), c);
+  }
+  assert.ok(!chemins.includes("/emploi-medecin-generaliste-guadeloupe"));
+  const t = TERRITOIRES.GUADELOUPE;
+  const textes = [PORTES.CABINET.accroche(MEDECIN_GENERALISTE, t), PORTES.CHERCHEUR.ctaSous(MEDECIN_GENERALISTE, t),
+    ...PORTES.CHERCHEUR.basDePage(MEDECIN_GENERALISTE, t).paragraphes].join(" ");
+  assert.doesNotMatch(textes, /collaboration|assistanat/i);
+  assert.doesNotMatch(textes, /médecin généralistes/);
 });

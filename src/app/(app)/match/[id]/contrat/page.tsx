@@ -301,6 +301,15 @@ export default function ContratPage() {
   const [modeFacturation, setModeFacturation] = useState<"CPS_REMPLACANT" | "FEUILLES_REMPLACE">("CPS_REMPLACANT");
   const [fohMoisMin, setFohMoisMin] = useState(4);
   const [reunionsMax, setReunionsMax] = useState(0);
+  // Remplacement médecin — modèles CNOM (19/12) : jours d'un remplacement régulier, option de
+  // l'art. 8, arbitrage facultatif, n° URSSAF du remplaçant, licence (variante étudiant).
+  const [joursReguliers, setJoursReguliers] = useState("");
+  const [nonInstallationMed, setNonInstallationMed] = useState<"RAYON" | "RENONCIATION">("RAYON");
+  const [arbitrage, setArbitrage] = useState<"AUCUN" | "UNIQUE" | "TROIS">("AUCUN");
+  const [urssafRemplacant, setUrssafRemplacant] = useState("");
+  const [licenceNumero, setLicenceNumero] = useState("");
+  const [licenceDelivreePar, setLicenceDelivreePar] = useState("");
+  const [licenceValidite, setLicenceValidite] = useState("");
 
   // Clauses négociables in-app (section 164) — remplacent les placeholders figés du PDF.
   // Valeurs par défaut raisonnables : aucune saisie n'est obligatoire.
@@ -623,6 +632,22 @@ export default function ContratPage() {
       params.set("fohMoisMin", String(fohMoisMin));
       params.set("reunionsMax", String(reunionsMax));
     }
+    // Remplacement médecin : le modèle CNOM fixe le reversement « en fin de remplacement » et ne
+    // connaît ni mode, ni délai, ni modalités des locaux.
+    if (estMedecinRempl) {
+      params.delete("modePaiement");
+      params.delete("delaiPaiementJours");
+      params.delete("modalitesLocaux");
+      params.set("joursReguliers", joursReguliers);
+      params.set("nonInstallation", nonInstallationMed);
+      params.set("arbitrage", arbitrage);
+      params.set("urssafRemplacant", urssafRemplacant);
+      if (gabaritId === "MEDECIN_REMPLACEMENT_ETUDIANT") {
+        params.set("licenceNumero", licenceNumero);
+        params.set("licenceDelivreePar", licenceDelivreePar);
+        params.set("licenceValidite", licenceValidite);
+      }
+    }
     if (gabaritId === "INFIRMIER_COLLABORATION") {
       params.set("jourVersementRedevance", String(jourVersementRedevance));
       params.set("forfaitDelaiReversementJours", String(forfaitDelaiReversement));
@@ -852,6 +877,7 @@ export default function ContratPage() {
   // n'empêchait l'envoi d'un paramètre masqué — ce qui est précisément arrivé.
   const estInfirmier = (gabaritId ?? "").startsWith("INFIRMIER_");
   const estOrtho = gabaritId === "ORTHOPHONISTE_REMPLACEMENT";
+  const estMedecinRempl = gabaritId === "MEDECIN_REMPLACEMENT_DOCTEUR" || gabaritId === "MEDECIN_REMPLACEMENT_ETUDIANT";
 
   // Vocabulaire de l'ordre concerné (section 240). Ces deux textes étaient codés en dur pour les
   // kinésithérapeutes : un infirmier lisait le mauvais nom d'ordre et le mauvais article de code,
@@ -922,14 +948,16 @@ export default function ContratPage() {
   // infirmier ; `dureeAns` ne l'est par aucun gabarit infirmier. Les afficher offrirait des
   // réglages sans effet sur le document.
   const montreRayon =
-    gabaritId !== "INFIRMIER_REMPLACEMENT_CONFRERE" && gabaritId !== "INFIRMIER_COLLABORATION";
+    gabaritId !== "INFIRMIER_REMPLACEMENT_CONFRERE" && gabaritId !== "INFIRMIER_COLLABORATION"
+    // Médecin, option 2 de l'art. 8 : le remplacé renonce, il n'y a pas de zone à fixer.
+    && !(estMedecinRempl && nonInstallationMed === "RENONCIATION");
   const montreDureeAns = !isRemplacement && !info.isSalariat && !estInfirmier;
   // La case d'essai LIBÉRALE est booléenne (`periodeEssai`) : seuls les gabarits kiné la lisent.
   // Les modèles infirmier ont leur propre essai, en MOIS, réglé dans « Durée et préavis ». Les
   // afficher tous les deux ne donnait pas seulement un levier sans effet : les deux se
   // contredisaient à l'écran. Constaté de visu sur la collaboration infirmier.
   // Le modèle FNO ne prévoit pas d'essai.
-  const montrePeriodeEssaiLiberale = !info.isSalariat && !estInfirmier && !estOrtho;
+  const montrePeriodeEssaiLiberale = !info.isSalariat && !estInfirmier && !estOrtho && !estMedecinRempl;
   const seuilRedevance = info.defautsInfirmier?.redevanceCabinetSeuilAlerte ?? 10;
   const periode = info.periode;
 
@@ -986,7 +1014,7 @@ export default function ContratPage() {
     retrocessionPct: montreRetrocession ? retrocessionPct : null,
     assiette: montreRetrocession ? assiette : null,
     redevancePct: montreRedevance && retrocession.mode !== "FIXE" ? redevancePct : null,
-    delaiPaiementJours: !info.isSalariat && !estInfirmier && !estOrtho ? delaiPaiementJours : null,
+    delaiPaiementJours: !info.isSalariat && !estInfirmier && !estOrtho && !estMedecinRempl ? delaiPaiementJours : null,
   };
 
   // ── Résumé des termes (27/10) ──────────────────────────────────────────────────────────
@@ -1002,9 +1030,16 @@ export default function ContratPage() {
     if (g) lignesResume.push(`Modèle : ${g.libelle}`);
     const debut = t.get("dateDebut"), fin = t.get("dateFin");
     if (debut || fin) lignesResume.push(`Période : ${periodeAnnonce({ debut: debut || null, fin: fin || null })}`);
+    const gMed = (t.get("gabaritId") ?? "").startsWith("MEDECIN_REMPLACEMENT_");
     if (t.has("retrocessionPct")) lignesResume.push(t.get("gabaritId") === "ORTHOPHONISTE_REMPLACEMENT"
       ? `Rétrocession au remplaçant : ${t.get("retrocessionPct")} % des actes facturés et réglés, reversement le 10 du mois suivant`
+      : gMed
+      ? `Reversé au remplaçant : ${t.get("retrocessionPct")} % des honoraires perçus et à percevoir, en fin de remplacement`
       : `Rétrocession au remplaçant : ${t.get("retrocessionPct")} % des honoraires ${t.get("assiette") === "REALISES" ? "des actes réalisés" : "encaissés"}`);
+    if (t.get("nonInstallation") === "RENONCIATION") lignesResume.push("Non-installation : le remplacé renonce à l'interdiction (art. 8, option 2)");
+    if (t.get("arbitrage") === "UNIQUE") lignesResume.push("Arbitrage : arbitre unique, appel possible");
+    if (t.get("arbitrage") === "TROIS") lignesResume.push("Arbitrage : trois arbitres, sans appel");
+    if (t.get("joursReguliers")) lignesResume.push(`Jours de remplacement : ${t.get("joursReguliers")}`);
     if (t.get("motifAbsence")) lignesResume.push(`Motif de l'absence : ${t.get("motifAbsence")}`);
     if (t.get("modeFacturation")) lignesResume.push(t.get("modeFacturation") === "FEUILLES_REMPLACE"
       ? "Facturation : feuilles de soins du remplacé"
@@ -1695,7 +1730,7 @@ export default function ContratPage() {
                 {retrocessionPct}%
               </span>
             </div>
-            {!estOrtho && (<>
+            {!estOrtho && !estMedecinRempl && (<>
             <label className="block text-sm font-semibold text-gray-800 mt-4 mb-1">Base de la rétrocession</label>
             <select value={assiette} onChange={e => setAssiette(e.target.value as OptionAssiette)}
               className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-800">
@@ -1710,6 +1745,64 @@ export default function ContratPage() {
                 Part des actes facturés et réglés que garde le remplaçant ; le surplus revient au remplacé, versé au plus tard le 10 du mois suivant (modèle FNO). La FNO constate généralement 20 % pour le cabinet.
               </p>
             )}
+          </div>
+        )}
+
+        {estMedecinRempl && montreRetrocession && (
+          <p className="text-xs text-gray-400 -mt-2">
+            Part des honoraires perçus et à percevoir que le remplacé reverse au remplaçant en fin de remplacement (modèle CNOM, art. 7). L&apos;Ordre demande qu&apos;elle soit en rapport avec les charges du cabinet.
+          </p>
+        )}
+
+        {/* Remplacement médecin — blancs et options des modèles CNOM (19/12). */}
+        {estMedecinRempl && !info.isSalariat && (
+          <div className="border-t border-gray-100 pt-4 flex flex-col gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-gray-800 mb-1">Clause de non-installation (art. 8)</label>
+              <select value={nonInstallationMed} onChange={e => setNonInstallationMed(e.target.value as "RAYON" | "RENONCIATION")}
+                className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-800 bg-white">
+                <option value="RAYON">Option 1 — pas d&apos;installation à proximité pendant 2 ans (si 3 mois de remplacement)</option>
+                <option value="RENONCIATION">Option 2 — le remplacé renonce à l&apos;interdiction</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-800 mb-1">Arbitrage (art. 10, facultatif)</label>
+              <select value={arbitrage} onChange={e => setArbitrage(e.target.value as "AUCUN" | "UNIQUE" | "TROIS")}
+                className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-800 bg-white">
+                <option value="AUCUN">Pas de clause d&apos;arbitrage (conciliation ordinale seule)</option>
+                <option value="UNIQUE">Arbitre unique — appel possible</option>
+                <option value="TROIS">Trois arbitres — sans appel</option>
+              </select>
+              <p className="text-xs text-gray-400 mt-1">Chambre nationale d&apos;arbitrage des médecins. La conciliation par le conseil départemental reste obligatoire dans tous les cas.</p>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-800 mb-1">Jours de remplacement (remplacement régulier de courte durée)</label>
+              <input type="text" value={joursReguliers} maxLength={200}
+                onChange={e => setJoursReguliers(e.target.value.slice(0, 200))}
+                placeholder="Ex. : tous les mercredis après-midi — laisser vide sinon"
+                className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-kine-200" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-800 mb-1">N° d&apos;immatriculation URSSAF du remplaçant</label>
+              <input type="text" value={urssafRemplacant} maxLength={40}
+                onChange={e => setUrssafRemplacant(e.target.value.slice(0, 40))}
+                className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-kine-200" />
+            </div>
+            {gabaritId === "MEDECIN_REMPLACEMENT_ETUDIANT" && (
+              <div className="flex flex-col gap-3">
+                <p className="text-sm font-semibold text-gray-800">Licence de remplacement</p>
+                <input type="text" value={licenceNumero} maxLength={60} placeholder="Numéro de la licence"
+                  onChange={e => setLicenceNumero(e.target.value.slice(0, 60))}
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-800" />
+                <input type="text" value={licenceDelivreePar} maxLength={120} placeholder="Délivrée par (conseil départemental de l'Ordre de …)"
+                  onChange={e => setLicenceDelivreePar(e.target.value.slice(0, 120))}
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-800" />
+                <input type="text" value={licenceValidite} maxLength={40} placeholder="Valable jusqu'au (jj/mm/aaaa)"
+                  onChange={e => setLicenceValidite(e.target.value.slice(0, 40))}
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-800" />
+              </div>
+            )}
+            <p className="text-xs text-gray-400">Champs laissés vides : imprimés en blanc à compléter. Le contrat doit être communiqué au conseil départemental de l&apos;Ordre avant le début du remplacement.</p>
           </div>
         )}
 
@@ -1805,7 +1898,7 @@ export default function ContratPage() {
             « rétrocession » pour un remplacement, « redevance » sinon.
             Absentes d'un contrat de travail : un salarié est payé par bulletin de paie, et le
             gabarit CDI ne lit aucun de ces trois paramètres. */}
-        {!info.isSalariat && !estInfirmier && !estOrtho && (
+        {!info.isSalariat && !estInfirmier && !estOrtho && !estMedecinRempl && (
         <div className="border-t border-gray-100 pt-4 flex flex-col gap-4">
           <div>
             <label className="block text-sm font-semibold text-gray-800 mb-1">

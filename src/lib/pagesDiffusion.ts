@@ -136,6 +136,28 @@ export const ORTHOPHONISTE: Profession = {
   employeurs: "hôpitaux, SSR, CAMSP, CMPP, IME",
 };
 
+// Médecins généralistes (ouverture du 19/12) : la pénurie la plus forte des trois départements.
+// Le contrat suit les modèles de remplacement du CNOM (docteur ou étudiant licencié). Remplacement
+// seul tant que le modèle CNOM de collaboration libérale n'est pas transcrit — les textes suivent
+// (`formesOuvertes`). Les neuf spécialités publient aussi, sans page dédiée. `court` est
+// « généraliste » : les textes en composent le pluriel par « s », ce que « médecin généraliste »
+// ne supporte pas.
+export const MEDECIN_GENERALISTE: Profession = {
+  singulier: "médecin généraliste",
+  pluriel: "médecins généralistes",
+  court: "généraliste",
+  discipline: "médecine générale",
+  slug: "medecin-generaliste",
+  enumBase: ProfessionDb.MEDECIN_GENERALISTE,
+  unSingulier: "un médecin généraliste",
+  deSingulier: "de médecin généraliste",
+  deCourt: "de généraliste",
+  contratPreRempli: "modèle de contrat de remplacement du CNOM pré-rempli",
+  modeleContrat: "le modèle de contrat de remplacement du Conseil national de l'Ordre des médecins",
+  courtPluriel: "généralistes",
+  employeurs: "centres de santé, hôpitaux, cliniques",
+};
+
 // ── LES TYPES DE POSTE SE DÉRIVENT DES CONTRATS, ILS NE S'ÉCRIVENT PAS (section 299) ────────
 //
 // Les textes nommaient « assistanat » en dur. L'assistanat n'existe pas chez les infirmiers
@@ -232,6 +254,7 @@ export const VOCABULAIRE_PROFESSION: Partial<Record<ProfessionDb, Profession>> =
   [ProfessionDb.INFIRMIER]: INFIRMIER,
   [ProfessionDb.AIDE_SOIGNANT]: AIDE_SOIGNANT,
   [ProfessionDb.ORTHOPHONISTE]: ORTHOPHONISTE,
+  [ProfessionDb.MEDECIN_GENERALISTE]: MEDECIN_GENERALISTE,
 };
 
 export function libelleProfession(valeur: ProfessionDb): string {
@@ -686,6 +709,10 @@ function pagesDuDepartement(territoire: Territoire): PagePubliee[] {
     // TERRITOIRE (même raison que les infirmiers).
     ...[PORTES.CHERCHEUR, PORTES.CABINET, PORTES.MAISON_DE_SANTE].map((porte) => ({
       porte, profession: ORTHOPHONISTE, territoire,
+    })),
+    // Médecins généralistes (19/12) : les mêmes portes du libéral que les orthophonistes.
+    ...[PORTES.CHERCHEUR, PORTES.CABINET, PORTES.MAISON_DE_SANTE].map((porte) => ({
+      porte, profession: MEDECIN_GENERALISTE, territoire,
     })),
   ];
 }

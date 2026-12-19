@@ -115,7 +115,8 @@ export const LIBELLE_NUMERO_ORDRE: Record<Profession, string> = {
   // diplôme d'État (DEAS). Aucun contrat n'imprime ce libellé aujourd'hui (section 304).
   AIDE_SOIGNANT:    "N° de diplôme (DEAS)",
   // Dérivé : un seul ordre pour les dix marchés, donc un seul vocabulaire.
-  ...pourTousLesMedecins("N° Ordre"),
+  // Médecins (19/12) : l'intitulé du modèle CNOM, « numéro d'inscription au Tableau ».
+  ...pourTousLesMedecins("N° d'inscription au Tableau"),
 };
 
 export function libelleNumeroOrdre(p?: string | null): string {
@@ -182,9 +183,8 @@ export const ARTICLE_NON_INSTALLATION: Record<Profession, string | null> = {
   DENTISTE:         null,   // aucun gabarit transcrit, donc aucune référence vérifiée
   ORTHOPTISTE:      null,
   AIDE_SOIGNANT:    null,   // salarié seulement : la non-installation après remplacement est sans objet
-  // Dérivé à `null`, et c'est la règle du fichier : pas de gabarit médecin transcrit, donc
-  // aucune référence vérifiée. Inventer un numéro d'article serait le défaut qu'on corrige ici.
-  ...pourTousLesMedecins(null),
+  // R.4127-86 : relevé sur les modèles de remplacement CNOM (MAJ 10/09/2020), 19/12.
+  ...pourTousLesMedecins("R.4127-86"),
 };
 
 export function articleNonInstallation(p?: string | null): string | null {

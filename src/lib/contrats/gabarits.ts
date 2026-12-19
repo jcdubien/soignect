@@ -1,4 +1,5 @@
 import { MissionType, Profession } from "@prisma/client";
+import { MEDECINS } from "@/lib/professions";
 
 // Registre des gabarits de contrat — quelle profession peut signer quel type de mission, et
 // sous quelle variante (section 216).
@@ -33,7 +34,9 @@ export type GabaritId =
   | "INFIRMIER_REMPLACEMENT_CONFRERE"
   | "INFIRMIER_REMPLACEMENT_AUTORISATION"
   | "INFIRMIER_COLLABORATION"
-  | "ORTHOPHONISTE_REMPLACEMENT";
+  | "ORTHOPHONISTE_REMPLACEMENT"
+  | "MEDECIN_REMPLACEMENT_DOCTEUR"
+  | "MEDECIN_REMPLACEMENT_ETUDIANT";
 
 export interface Gabarit {
   id: GabaritId;
@@ -109,6 +112,27 @@ export const GABARITS: Gabarit[] = [
     libelle: "Contrat de remplacement libéral",
     source: "FNO (contrat-type, avril 2026)",
   },
+  // Ouverture des médecins (19/12) : les deux modèles de remplacement du CNOM (MAJ 10/09/2020),
+  // un pour chacun des dix marchés médicaux — le modèle est le même, seule la qualité change.
+  // Collaboration libérale (modèle CNOM publié) : pas encore transcrite, donc pas publiable.
+  ...MEDECINS.flatMap((profession): Gabarit[] => [
+    {
+      id: "MEDECIN_REMPLACEMENT_DOCTEUR",
+      profession,
+      missionType: MissionType.REMPLACEMENT,
+      libelle: "Remplacement — remplaçant docteur en médecine",
+      quandLUtiliser: "Le remplaçant est docteur en médecine, inscrit au Tableau de l'Ordre.",
+      source: "CNOM (MAJ 10/09/2020)",
+    },
+    {
+      id: "MEDECIN_REMPLACEMENT_ETUDIANT",
+      profession,
+      missionType: MissionType.REMPLACEMENT,
+      libelle: "Remplacement — remplaçant étudiant avec licence",
+      quandLUtiliser: "Le remplaçant n'est pas encore thésé : il exerce sous licence de remplacement délivrée par le conseil départemental.",
+      source: "CNOM (MAJ 10/09/2020)",
+    },
+  ]),
 ];
 
 /** Gabarits disponibles pour une paire — 0, 1 ou plusieurs. */

@@ -278,7 +278,7 @@ public d'un coup ; éteint, rien n'en paraît.
   du produit reste celui de la Guadeloupe (UTC−4), une annonce de Guyane (UTC−3) expire une heure
   plus tard ; liens croisés des pages des Antilles vers celles de Guyane après ouverture.
 
-### Professions ouvertes (21/11)
+### Professions ouvertes (21/11, médecins 19/12)
 
 | Profession | Contrats générés | Pages de diffusion (Guadeloupe, Martinique) |
 |---|---|---|
@@ -286,12 +286,24 @@ public d'un coup ; éteint, rien n'en paraît.
 | Infirmiers | remplacement (2 variantes), collaboration (CNOI) ; CDD et CDI salariés | remplacement, recrutement, emploi, maison-de-santé |
 | Aides-soignants | aucun : contrat de l'employeur | candidat salarié, emploi |
 | **Orthophonistes** | **remplacement seul**, contrat-type FNO (avril 2026) | remplacement, recrutement, maison-de-santé |
+| **Médecins** (10 marchés : généraliste + 9 spécialités) | **remplacement seul**, modèles CNOM (MAJ 10/09/2020) : remplaçant docteur ou étudiant licencié | généraliste seul : remplacement, recrutement, maison-de-santé |
 
 Orthophonistes : pas d'ordre — aucun numéro ordinal demandé ni imprimé (`aUnNumeroOrdre`), le RPPS
 reste exigé. Collaboration et assistanat s'ouvriront avec les modèles FNO correspondants
 (réservés aux adhérents) ; ajouter le gabarit suffit, publication et pages suivent
 (`missionTypesPour`, `formesOuvertes`). Pas de salariat (aucun modèle de contrat de travail),
 pas d'APL DREES, donc pas de priorité territoriale.
+
+Médecins (19/12) : les deux modèles de remplacement du CNOM transcrits article par article
+(`template-medecin-remplacement`), un même texte pour les dix marchés — la spécialité n'est que
+la « qualité » des parties. Choix à l'écran : option 1 (rayon, 2 ans si 3 mois de remplacement,
+R.4127-86) ou option 2 (le remplacé renonce) de l'art. 8 ; arbitrage facultatif (aucun, arbitre
+unique, trois arbitres) ; jours d'un remplacement régulier ; n° URSSAF du remplaçant ; licence
+(variante étudiant). Le taux est la part reversée au remplaçant en fin de remplacement. Non
+repris : la clause d'« autre activité » du remplaçant docteur (annexe négociée). Contrat à
+communiquer au conseil départemental avant le début (mention en pied de page). Le numéro
+ordinal s'imprime « N° d'inscription au Tableau ». Collaboration libérale (modèle CNOM publié)
+non transcrite : pas publiable. Pas d'APL médecins importée, donc pas de priorité territoriale.
 
 ## PARTIE II — PARCOURS UTILISATEUR
 

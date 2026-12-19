@@ -387,6 +387,41 @@ export interface ContractDataRemplacementOrthophoniste extends SignatureImages {
   generatedAt: string;
 }
 
+/** Remplacement libéral entre médecins — transcription des deux modèles du CNOM (adoptés le
+ *  9 février 1996, MAJ 10 septembre 2020) : remplaçant docteur inscrit au Tableau, ou étudiant
+ *  titulaire d'une licence de remplacement (19/12). Un même modèle pour les dix marchés médicaux :
+ *  la spécialité n'apparaît que comme « qualité » des parties.
+ *
+ *  `retrocessionPct` garde le sens des autres remplacements : la part des honoraires qui revient
+ *  au remplaçant. Le modèle l'écrit « le remplacé reverse au remplaçant …% du total des honoraires
+ *  perçus et à percevoir », en fin de remplacement. */
+export interface ContractDataRemplacementMedecin extends SignatureImages {
+  remplace: ContractParty;
+  remplacant: ContractParty;
+  variante: "DOCTEUR" | "ETUDIANT";
+  /** Qualité du remplacé imprimée à l'en-tête (« Médecin généraliste », « Médecin spécialiste en
+   *  cardiologie »…) — PROFESSION_LABELS_CONTRAT. */
+  qualite: string;
+  startDate: string | null;
+  endDate: string | null;
+  /** Art. 2 : jours ou demi-journées d'un remplacement régulier de courte durée. Vide = rien. */
+  joursReguliers: string;
+  retrocessionPct: number;
+  /** Art. 8 : option 1 (zone d'interdiction en rayon) ou option 2 (le remplacé renonce). */
+  nonInstallation: "RAYON" | "RENONCIATION";
+  rayonKm: number;
+  /** Art. 10, clause facultative : sans arbitrage, arbitre unique (appel possible) ou trois
+   *  arbitres (sans appel), Chambre nationale d'arbitrage des médecins. */
+  arbitrage: "AUCUN" | "UNIQUE" | "TROIS";
+  /** N° d'immatriculation URSSAF du remplaçant — demandé par les deux modèles. */
+  urssafRemplacant: string;
+  /** Variante étudiant : « caractéristiques de la licence de remplacement ». */
+  licenceNumero: string;
+  licenceDelivreePar: string;
+  licenceValidite: string;
+  generatedAt: string;
+}
+
 export interface ContractDataAssisanat extends SignatureImages, NegotiableClauses {
   titulaire: ContractParty;
   assistant: ContractParty;
