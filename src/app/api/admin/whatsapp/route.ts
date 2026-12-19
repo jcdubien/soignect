@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   const userId: unknown = corps?.userId;
   // Motif (23/10, pack de la semaine) : « bienvenue » pour une inscription récente, sinon le
   // texte d'origine (« activité en attente »). Toute autre valeur retombe sur ce dernier.
-  const motif: MotifWhatsapp = corps?.motif === "bienvenue" ? "bienvenue" : "activite";
+  const motif: MotifWhatsapp = corps?.motif === "bienvenue" ? "bienvenue" : corps?.motif === "planning" ? "planning" : "activite";
   if (typeof userId !== "string" || !userId) {
     return NextResponse.json({ error: "userId requis" }, { status: 400 });
   }

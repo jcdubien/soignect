@@ -230,6 +230,15 @@ contrat n'a été affecté ». On ne peut pas aller plus loin sans les archives.
   « non couvert dès aujourd'hui » ; sa ligne prend la teinte calme, sans pulsation, et un bandeau
   bleu d'information (« poste à pourvoir — posez une annonce quand vous êtes prêt ») s'affiche
   quand aucune alerte ne s'impose. Dès la première période posée, la graduation normale reprend.
+- **Bouton « ? Aide »** (18/12, `planning/AidePlanning`) dans l'en-tête : les gestes de la frise
+  (une ligne par personne ; zone orange → annonce ou fermeture ; nom → menu du poste ; période →
+  détail ; « Déclarer une absence »), et « Ajouter mon équipe pas à pas » qui relance le guide même
+  après « Passer ».
+- **/admin/planning — Plannings vides** (18/12) : titulaires actifs sans poste hors leur ligne, sans
+  période ni annonce (même critère que le guide), avec inscription, dernière ouverture du Planning
+  (trace PLANNING_ACTIVE) et filtre « jamais ouvert / ouvert, resté vide ». Contact à la main :
+  courriel pré-rempli (mailto) et, si la personne l'a autorisé, WhatsApp (motif `planning`, numéro
+  servi au clic par /api/admin/whatsapp, ouverture tracée et affichée).
 
 ---
 

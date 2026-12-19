@@ -39,10 +39,13 @@ const TYPES_STRUCTURE = [
   { value: "REMPLACEMENT_REGULIER", label: "Vacation / Intérim" },
 ];
 
-export function GuideDemarrage({ etape, posts, isEmployeur }: {
+export function GuideDemarrage({ etape, posts, isEmployeur, force = false, onFerme }: {
   etape: "equipe" | "absence";
   posts: PostData[];
   isEmployeur: boolean;
+  // Relancé depuis l'aide (18/12) : s'affiche même si « Passer » a été retenu.
+  force?: boolean;
+  onFerme?: () => void;
 }) {
   const router = useRouter();
   const types = isEmployeur ? TYPES_STRUCTURE : TYPES_LIBERAL;
@@ -61,17 +64,18 @@ export function GuideDemarrage({ etape, posts, isEmployeur }: {
   useEffect(() => {
     try { setPasse(localStorage.getItem(CLE_PASSE) === "1"); } catch { setPasse(false); }
   }, []);
-  useEffect(() => { setStep(etape); }, [etape]);
+  useEffect(() => { setStep(etape); }, [etape, force]);
 
   function fermer() {
     try { localStorage.setItem(CLE_PASSE, "1"); } catch { /* navigation privée : sans effet */ }
     setPasse(true);
+    onFerme?.();
     if (etape === "absence") router.replace("/planning");
   }
 
   // L'étape « absence » demandée par l'URL s'affiche toujours : elle suit immédiatement la
   // création des postes. Le parent démonte le guide quand la page ne le demande plus.
-  if (etape !== "absence" && passe) return null;
+  if (etape !== "absence" && passe && !force) return null;
 
   const lignesValides = lignes.filter((l) => l.nom.trim());
 

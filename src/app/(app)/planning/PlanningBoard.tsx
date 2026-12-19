@@ -16,6 +16,7 @@ import { SidePanel } from "./panneau";
 import { RattacherAPoste } from "./RattacherAPoste";
 import { envoyer, JSON_HEADERS } from "./envoi";
 import { GuideDemarrage } from "./GuideDemarrage";
+import { AidePlanning } from "./AidePlanning";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -59,6 +60,9 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
     })),
   ];
   const [zoom, setZoom]         = useState<Zoom>("quarter");
+  // Aide (18/12) : panneau des gestes, et guide relancé à la demande même après « Passer ».
+  const [aideOuverte, setAideOuverte] = useState(false);
+  const [guideRelance, setGuideRelance] = useState(false);
   const [panel, setPanel]       = useState<Panel>(null);
   const [dropdown, setDropdown] = useState<DropdownState | null>(null);
   const [confirmModal, setConfirmModal] = useState<ConfirmState | null>(null);
@@ -577,6 +581,16 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
             titre ne les écarte de façon déséquilibrée (effet « space-between »). */}
         <div className="flex items-center gap-2">
           <button
+            type="button"
+            onClick={() => setAideOuverte((v) => !v)}
+            aria-expanded={aideOuverte}
+            className={`md3-ripple px-3 py-2 border rounded-xl text-xs font-bold transition ${
+              aideOuverte ? "border-sky-300 bg-sky-50 text-sky-900" : "border-gray-200 text-gray-600 hover:bg-gray-50"
+            }`}
+          >
+            ? Aide
+          </button>
+          <button
             onClick={() => {
               const today = new Date().toISOString().slice(0, 10);
               const inTwoWeeks = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
@@ -597,7 +611,22 @@ export default function PlanningBoard({ posts, cabinetName, isEmployeur, unlinke
         </div>
       </div>
 
-      {guide && <GuideDemarrage etape={guide} posts={posts} isEmployeur={isEmployeur} />}
+      {aideOuverte && (
+        <AidePlanning
+          isEmployeur={isEmployeur}
+          onFermer={() => setAideOuverte(false)}
+          onRelancerGuide={() => { setAideOuverte(false); setGuideRelance(true); }}
+        />
+      )}
+      {(guide || guideRelance) && (
+        <GuideDemarrage
+          etape={guide ?? "equipe"}
+          posts={posts}
+          isEmployeur={isEmployeur}
+          force={guideRelance}
+          onFerme={() => setGuideRelance(false)}
+        />
+      )}
 
       {/* ── Corps : timeline + panel ── */}
       <div className="flex flex-1 min-h-0 overflow-hidden">

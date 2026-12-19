@@ -17,10 +17,15 @@ export const CONSENTEMENT_WHATSAPP = {
     "Votre numéro n’est montré à aucun autre utilisateur. Décochez à tout moment.",
 } as const;
 
-export type MotifWhatsapp = "activite" | "bienvenue";
+export type MotifWhatsapp = "activite" | "bienvenue" | "planning";
 
 /** Texte pré-rempli du lien `wa.me` — modifiable dans WhatsApp avant l'envoi. */
 export function texteWhatsapp(motif: MotifWhatsapp, base: string): string {
+  // Planning vide (18/12, /admin/planning) : une proposition d'aide, rien sur l'état du compte
+  // au-delà de ce que la personne sait déjà.
+  if (motif === "planning") {
+    return `Bonjour, c'est l'équipe Soignect. Si vous le souhaitez, je peux vous aider à mettre en place votre Planning en quelques minutes : dites-moi quand vous êtes disponible. ${base}/planning`;
+  }
   if (motif === "bienvenue") {
     return `Bonjour, merci pour votre inscription sur Soignect. Je reste joignable ici si vous avez une question. ${base}/annonces`;
   }

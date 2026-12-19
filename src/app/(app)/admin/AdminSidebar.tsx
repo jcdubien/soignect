@@ -10,6 +10,7 @@ const NAV = [
   { href: "/admin/whatsapp", label: "Pack WhatsApp" },
   { href: "/admin/profiles", label: "Profils" },
   { href: "/admin/missions", label: "Annonces" },
+  { href: "/admin/planning", label: "Plannings vides" },
   { href: "/admin/ratings", label: "Recommandations" },
   { href: "/admin/deepseek", label: "Appels DeepSeek" },
   { href: "/admin/emails", label: "Emails envoyés" },

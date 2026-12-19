@@ -17,6 +17,7 @@ export const PACK_JOURS = 7;
 export const LIBELLES_MOTIF: Record<MotifWhatsapp, string> = {
   bienvenue: "Nouvelle inscription",
   activite: "Activité en attente",
+  planning: "Aide au Planning",
 };
 
 /** Types de notification qui signalent une activité à laquelle la personne peut répondre. */
