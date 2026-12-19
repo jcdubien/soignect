@@ -24,6 +24,17 @@ export async function isContractProfileEnforced(): Promise<boolean> {
   }
 }
 
+// Ouverture de la Guyane (18/12). Éteint, ou base injoignable : fermée — on ne propose jamais
+// au public un territoire sur une lecture ratée.
+export async function isGuyaneOuverte(): Promise<boolean> {
+  try {
+    const cfg = await prisma.platformConfig.findFirst({ select: { guyaneOuverte: true } });
+    return cfg?.guyaneOuverte ?? false;
+  } catch {
+    return false;
+  }
+}
+
 // Accès Premium effectif (sections 2 / 99 / 100) :
 //   (freeAccessMode global ET (billingTriggeredAt null OU dans la période de grâce))
 //   OU abonnement payant actif.

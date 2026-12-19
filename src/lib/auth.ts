@@ -4,6 +4,7 @@ import { estCompteConfrereEnAttente } from "@/lib/compteEnAttente";
 import { compare } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { territoireDe } from "@/lib/communes";
 
 const loginSchema = z.object({
   email: z.string().min(1),
@@ -145,7 +146,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       (session.user as unknown as { isEmployeur: boolean }).isEmployeur = (token.isEmployeur as boolean) ?? false;
       // Tableau d'annonces du compte (section 376). Un jeton antérieur n'en porte pas : Guadeloupe,
       // comme la colonne, jusqu'à la revalidation suivante.
-      session.user.territoire = token.territoire === "MARTINIQUE" ? "MARTINIQUE" : "GUADELOUPE";
+      // territoireDe (18/12) : la règle « MARTINIQUE sinon Guadeloupe » aurait rangé la Guyane en Guadeloupe.
+      session.user.territoire = territoireDe(token.territoire as string | undefined);
       return session;
     },
   },

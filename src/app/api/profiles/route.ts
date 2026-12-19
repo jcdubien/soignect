@@ -6,6 +6,7 @@ import { ProfileType, TitulaireKind, Profession, Territoire } from "@prisma/clie
 import { sendWelcomeEmail } from "@/lib/email";
 import { publicationPour, cibleVisibilitePour } from "@/lib/camp";
 import { logTraceEvent } from "@/lib/trace";
+import { isGuyaneOuverte } from "@/lib/platform";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,10 @@ export async function POST(req: NextRequest) {
   // en minuscules. Enregistrer une saisie capitalisée créait un compte que son propriétaire ne
   // pouvait plus retrouver — et un doublon possible face à un compte déjà existant.
   const email = rawEmail.toLowerCase().trim();
+  // Guyane fermée (18/12) : l'écran ne la propose pas, le serveur la refuse quand même.
+  if (territoire === "GUYANE" && !(await isGuyaneOuverte())) {
+    return NextResponse.json({ error: "La Guyane n'est pas encore ouverte sur Soignect." }, { status: 400 });
+  }
   // Ne persiste la nature que pour un titulaire ; sinon on laisse le défaut (CABINET).
   const kind = type === "TITULAIRE" ? titulaireKind : undefined;
 

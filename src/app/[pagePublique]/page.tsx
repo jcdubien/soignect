@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pagePublieeDuSlug, metadonneesPage } from "@/lib/pagesDiffusion";
+import { isGuyaneOuverte } from "@/lib/platform";
 import PagePorte from "@/components/diffusion/PagePorte";
 import PageTerritoire from "@/components/diffusion/PageTerritoire";
 
@@ -16,12 +17,12 @@ export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ pagePublique: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const page = pagePublieeDuSlug((await params).pagePublique);
+  const page = pagePublieeDuSlug((await params).pagePublique, await isGuyaneOuverte());
   return page ? metadonneesPage(page.porte, page.profession, page.territoire) : {};
 }
 
 export default async function Page({ params }: Params) {
-  const page = pagePublieeDuSlug((await params).pagePublique);
+  const page = pagePublieeDuSlug((await params).pagePublique, await isGuyaneOuverte());
   if (!page) notFound();
   // La porte TERRITOIRE ne suit pas le gabarit des autres : une CPTS pilote une offre de soins,
   // elle ne cherche pas un poste — sa page montre la répartition, pas un fil (section 212).

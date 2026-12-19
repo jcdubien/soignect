@@ -1,7 +1,8 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import type { TypeInstitution } from "@prisma/client";
-import { TERRITOIRES, LIBELLE_TERRITOIRE, communesParZoneDe, territoireDe, type Territoire } from "@/lib/communes";
+import { TERRITOIRES, LIBELLE_TERRITOIRE, communesParZoneDe, territoireDe, territoiresOuverts, type Territoire } from "@/lib/communes";
+import { isGuyaneOuverte } from "@/lib/platform";
 import { PROFESSION_LABELS } from "@/lib/professions";
 import { PROFESSIONS_PARTENAIRE, TYPES_PARTENAIRE, TYPES_PARTENAIRE_ACCEPTES } from "@/lib/partenariat";
 import FormulairePartenariat from "./FormulairePartenariat";
@@ -21,6 +22,9 @@ export default async function PartenairePage({ searchParams }: { searchParams: P
   const type = (TYPES_PARTENAIRE_ACCEPTES as string[]).includes(sp.type ?? "") ? (sp.type as TypeInstitution) : "";
   // Communes par zone, pour chaque île (section 379) — lib/communes, source unique du découpage.
   const zonesParIle = Object.fromEntries(TERRITOIRES.map((t) => [t, communesParZoneDe(t)])) as Record<Territoire, ReturnType<typeof communesParZoneDe>>;
+  // Guyane proposée une fois ouverte (18/12).
+  const ouverts = territoiresOuverts(await isGuyaneOuverte());
+  const ileDemandee = territoireDe(sp.territoire);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -37,8 +41,8 @@ export default async function PartenairePage({ searchParams }: { searchParams: P
           types={TYPES_PARTENAIRE.map((t) => ({ ...t }))}
           professions={PROFESSIONS_PARTENAIRE.map((p) => ({ valeur: p, libelle: PROFESSION_LABELS[p] }))}
           zonesParIle={zonesParIle}
-          iles={TERRITOIRES.map((t) => ({ valeur: t, libelle: LIBELLE_TERRITOIRE[t] }))}
-          ileInitiale={territoireDe(sp.territoire)}
+          iles={ouverts.map((t) => ({ valeur: t, libelle: LIBELLE_TERRITOIRE[t] }))}
+          ileInitiale={ouverts.includes(ileDemandee) ? ileDemandee : "GUADELOUPE"}
           // Espace structure (section 379) : proposé d'office depuis l'inscription (?compte=1),
           // facultatif depuis une page de diffusion.
           compteInitial={sp.compte === "1"}

@@ -6,6 +6,7 @@ import { hash } from "bcryptjs";
 import { inseeOfCommune, COMMUNES_PAR_TERRITOIRE } from "@/lib/communes";
 import { createNotification } from "@/lib/notifications";
 import { logTraceEvent } from "@/lib/trace";
+import { isGuyaneOuverte } from "@/lib/platform";
 import {
   CONFIRMATION_PARTENARIAT, LIMITES_PARTENARIAT as L, PROFESSIONS_PARTENAIRE, TYPES_PARTENAIRE_ACCEPTES,
   libelleTypePartenaire,
@@ -53,6 +54,9 @@ export async function POST(req: NextRequest) {
   }
   if (d.motDePasse && await prisma.user.findUnique({ where: { email: d.email }, select: { id: true } })) {
     return NextResponse.json({ error: "Un compte existe déjà avec cet email : connectez-vous, puis faites la demande depuis votre espace structure.", compteExistant: true }, { status: 409 });
+  }
+  if (d.territoire === "GUYANE" && !(await isGuyaneOuverte())) {
+    return NextResponse.json({ error: "La Guyane n'est pas encore ouverte sur Soignect." }, { status: 400 });
   }
   const connus = codesConnus(d.territoire);
   const communes = Array.from(new Set(d.communes)).filter((c) => connus.has(c));

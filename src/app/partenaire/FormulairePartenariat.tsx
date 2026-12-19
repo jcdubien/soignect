@@ -97,7 +97,7 @@ export default function FormulairePartenariat({ typeInitial, source, types, prof
         </select>
       </div>
       <fieldset>
-        <legend className={etiquette}>Votre île *</legend>
+        <legend className={etiquette}>{iles.some((i) => i.valeur === "GUYANE") ? "Votre territoire" : "Votre île"} *</legend>
         <div className="flex gap-2">
           {iles.map((i) => (
             <label key={i.valeur} className={`px-3 py-1.5 rounded-full border text-sm cursor-pointer ${ile === i.valeur ? "border-kine-500 bg-kine-50 text-kine-800" : "border-gray-200 text-gray-600"}`}>

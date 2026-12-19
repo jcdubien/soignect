@@ -5,6 +5,7 @@ import { supprimerCompte } from "@/lib/suppressionCompte";
 import { z } from "zod";
 import { Profession, Region, TitulaireKind, Territoire } from "@prisma/client";
 import { stripSensitiveProfile } from "@/lib/publicProfile";
+import { isGuyaneOuverte } from "@/lib/platform";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +92,11 @@ export async function PATCH(
   }
 
   const { phone, phoneCountry, emailOptIn, notifyConsultation, whatsappOptIn, titulaireKind, ...profileData } = parsed.data;
+  // Guyane fermée (18/12) : refusée sauf à l'administrateur (comptes d'essai) et au compte qui y est déjà.
+  if (profileData.territoire === "GUYANE" && profile.territoire !== "GUYANE"
+      && (session.user as { role?: string }).role !== "ADMIN" && !(await isGuyaneOuverte())) {
+    return NextResponse.json({ error: "La Guyane n'est pas encore ouverte sur Soignect." }, { status: 400 });
+  }
 
   const updated = await prisma.profile.update({
     where: { id },

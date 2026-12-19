@@ -7,7 +7,7 @@ declare module "next-auth" {
       role: string;
       profileId: string | null;
       profileType: string | null;
-      territoire: "GUADELOUPE" | "MARTINIQUE";
+      territoire: "GUADELOUPE" | "MARTINIQUE" | "GUYANE";
     };
   }
 }

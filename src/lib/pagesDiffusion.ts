@@ -18,7 +18,7 @@ import type { Camp } from "@/lib/annoncesTerritoire";
 import { missionTypesPour } from "@/lib/contrats/gabarits";
 import { CONTRAT_RESTE_LE_VOTRE } from "@/lib/contrats/gabaritsSalarie";
 import {
-  COMMUNES_PAR_TERRITOIRE, ZONES_MARTINIQUE, zoneOfCommune, type ZoneGeo, type Territoire as Ile,
+  COMMUNES_PAR_TERRITOIRE, ZONES_MARTINIQUE, ZONES_GUYANE, zoneOfCommune, type ZoneGeo, type Territoire as Ile,
 } from "@/lib/communes";
 
 export interface Profession {
@@ -605,6 +605,15 @@ export const TERRITOIRES: Record<string, Territoire> = {
     ensemble: "l'ensemble du territoire martiniquais",
     zones: ZONES_MARTINIQUE,
   }),
+  // Guyane (18/12) : ses quatre intercommunalités. Pages servies seulement une fois
+  // PlatformConfig.guyaneOuverte allumé (voir pagesPubliees).
+  GUYANE: departement({
+    nom: "Guyane", slug: "guyane", ile: "GUYANE", de: "de Guyane", toute: "toute la Guyane",
+    parties: "Centre littoral, Savanes, Ouest, Est",
+    surParties: "de Cayenne à Saint-Laurent-du-Maroni, sur le littoral comme dans les communes de l'intérieur",
+    ensemble: "l'ensemble du territoire guyanais",
+    zones: ZONES_GUYANE,
+  }),
   SAINT_MARTIN: {
     nom: "Saint-Martin",
     preposition: "à",
@@ -689,10 +698,20 @@ export const PAGES_PUBLIEES: PagePubliee[] = [
   { porte: PORTES.CHERCHEUR, profession: KINESITHERAPEUTE, territoire: TERRITOIRES.SAINT_BARTH },
 ];
 
+/** Pages de la Guyane (18/12) — le même jeu qu'un département ouvert, tenu À PART de
+ *  PAGES_PUBLIEES tant que la Guyane n'est pas ouverte : la route, le sitemap et /admin/diffusion
+ *  ne les voient que par pagesPubliees(true). */
+export const PAGES_GUYANE: PagePubliee[] = pagesDuDepartement(TERRITOIRES.GUYANE);
+
+/** Les pages servies, selon l'interrupteur PlatformConfig.guyaneOuverte (lib/platform). */
+export function pagesPubliees(guyaneOuverte: boolean): PagePubliee[] {
+  return guyaneOuverte ? [...PAGES_PUBLIEES, ...PAGES_GUYANE] : PAGES_PUBLIEES;
+}
+
 /** La page publiée à ce chemin (« emploi-kine-martinique »), ou null — la route unique des pages
- *  de diffusion ne sert QUE ce que le registre déclare. */
-export function pagePublieeDuSlug(slug: string): PagePubliee | null {
-  return PAGES_PUBLIEES.find((x) => cleTracePage(x.porte, x.profession, x.territoire) === slug) ?? null;
+ *  de diffusion ne sert QUE ce que le registre déclare. Guyane : seulement une fois ouverte. */
+export function pagePublieeDuSlug(slug: string, guyaneOuverte = false): PagePubliee | null {
+  return pagesPubliees(guyaneOuverte).find((x) => cleTracePage(x.porte, x.profession, x.territoire) === slug) ?? null;
 }
 
 /** Lien d'inscription d'une page : profession, compte présélectionné, île (si ce n'est pas la

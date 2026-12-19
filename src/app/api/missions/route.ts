@@ -406,8 +406,10 @@ export async function POST(req: NextRequest) {
   // prévisualisation, et un post intitulé « Congés ».
   const estCabinet = me?.type === "TITULAIRE";
   //
-  // LES DEUX ÎLES SUR LA MÊME PAGE (section 376, décision de JC du 28/10).
+  // LES DEUX ÎLES SUR LA MÊME PAGE (section 376, décision de JC du 28/10). LA GUYANE, NON
+  // (décision JC 18/12) : elle aura sa propre page ; d'ici là, ses annonces ne vont sur aucune.
   const diffusable =
+    mission.territoire !== "GUYANE" &&
     mission.isActive &&
     mission.briqueStatus === BriqueStatus.RECHERCHE &&
     (estCabinet || diffuserSurFacebook === true);

@@ -194,7 +194,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       };
       // Compte de Martinique (section 376) : son île — la région, laissée au défaut, aurait dit
       // « Guadeloupe ». Comptes de Guadeloupe : la région, comme avant.
-      contextLine = profile?.territoire === "MARTINIQUE"
+      contextLine = territoireDe(profile?.territoire) !== "GUADELOUPE"
         ? ile
         : regionLabel[profile?.region ?? "GUADELOUPE"] ?? "Guadeloupe";
     }

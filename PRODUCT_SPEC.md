@@ -252,6 +252,32 @@ contrat n'a été affecté ». On ne peut pas aller plus loin sans les archives.
 
 ---
 
+### Guyane — préparée, fermée (18/12)
+
+Troisième territoire, sur le modèle de la Martinique, **préparé en coulisse** (décision JC 18/12) :
+l'interrupteur `PlatformConfig.guyaneOuverte` (`/admin/config`, ouverture en deux clics) le rend
+public d'un coup ; éteint, rien n'en paraît.
+
+- **Référentiel** (`lib/communes`) : 22 communes (COG INSEE 2026, libellés INSEE tels quels :
+  « Remire-Montjoly », « Papaichton »), 4 zones = intercommunalités — Centre littoral (CACL, 6),
+  Savanes (CCDS, 4), Ouest (CCOG, 8), Est (CCEG, 4). Enums `Territoire.GUYANE` et
+  `ZoneGeographique.GUYANE_*` (migration `20261218120000_territoire_guyane`, additive).
+- **`territoireDe`** : une valeur inconnue reste la Guadeloupe, mais GUYANE est lue comme telle —
+  l'ancienne règle « tout ce qui n'est pas MARTINIQUE » l'aurait rangée en Guadeloupe sans un bruit
+  (session `auth.ts` comprise).
+- **Fermée** : `territoiresOuverts(false)` = Antilles seules pour l'inscription, la page Compte et le
+  formulaire partenaire ; les API (`/api/profiles`, `/api/partenariat`) refusent GUYANE (sauf compte
+  déjà en Guyane, ou administrateur). Pages de diffusion de Guyane (`PAGES_GUYANE`, même jeu qu'un
+  département) servies et dans le sitemap seulement une fois ouverte ; `/admin/diffusion` les liste
+  d'avance, marquées « fermée ».
+- **Ouverte** : le mot « île » devient « territoire » dans les sélecteurs ; « Voir aussi les annonces
+  des autres territoires » (Antilles et Guyane ensemble, décision JC 18/12).
+- **Facebook** : jamais pour la Guyane (décision JC 18/12 : une autre page, à venir) — l'API ne
+  publie pas, la case « Diffuser aussi sur Facebook » est masquée aux comptes de Guyane.
+- **Non traité** : zonage APL et priorités de Guyane (données à importer) ; heure locale — le jour
+  du produit reste celui de la Guadeloupe (UTC−4), une annonce de Guyane (UTC−3) expire une heure
+  plus tard ; liens croisés des pages des Antilles vers celles de Guyane après ouverture.
+
 ### Professions ouvertes (21/11)
 
 | Profession | Contrats générés | Pages de diffusion (Guadeloupe, Martinique) |

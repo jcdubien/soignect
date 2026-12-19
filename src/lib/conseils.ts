@@ -28,7 +28,7 @@ export const CONSEILS: Conseil[] = [
   { id: "identite", pour: "tous", texte: "Renseignez une fois pour toutes votre identité contractuelle (RPPS et n° d'Ordre, ou SIRET pour un établissement, et adresse) : elle remplit vos contrats automatiquement.", lien: { libelle: "Mon compte", href: "/compte" } },
   { id: "cloche", pour: "tous", texte: "La cloche en haut de l'écran rassemble ce qui vous concerne : nouveaux messages, mises en relation, signatures, consultations de votre annonce." },
   { id: "colonne", pour: "tous", texte: "La colonne de l'écran principal garde ce qui vit : une mise en relation sans échange depuis 7 jours la quitte, mais reste toujours dans « Mes mises en relation »." },
-  { id: "autre-ile", pour: "tous", texte: "Vous pouvez voir aussi les annonces de l'autre île depuis votre compte, sans changer de territoire.", lien: { libelle: "Mon compte", href: "/compte" } },
+  { id: "autre-ile", pour: "tous", texte: "Vous pouvez voir aussi les annonces des autres territoires depuis votre compte, sans changer le vôtre.", lien: { libelle: "Mon compte", href: "/compte" } },
 
   // ── Candidats ──
   { id: "publier", pour: "candidat", texte: "Les cabinets voient des disponibilités, pas des profils : tant que vous n'avez pas publié la vôtre, vous n'apparaissez dans aucun fil.", lien: { libelle: "Publier ma disponibilité", href: "/disponibilites/create" } },

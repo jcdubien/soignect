@@ -70,7 +70,9 @@ interface MatchedMission {
   confirme: boolean;
 }
 
-export default function CompteForm({ profile, matchedMissions = [], souscriptionOuverte = false }: { profile: ProfileData; matchedMissions?: MatchedMission[]; souscriptionOuverte?: boolean }) {
+export default function CompteForm({ profile, matchedMissions = [], souscriptionOuverte = false, territoires = TERRITOIRES.filter((t) => t !== "GUYANE") }: { profile: ProfileData; matchedMissions?: MatchedMission[]; souscriptionOuverte?: boolean; territoires?: Territoire[] }) {
+  // « île » tant qu'il n'y a que les Antilles ; « territoire » dès que la Guyane est proposée (18/12).
+  const motTerritoire = territoires.includes("GUYANE") ? "territoire" : "île";
 
   const [name, setName]           = useState(profile.name ?? "");
   const [bioTinder, setBioTinder] = useState(profile.bioTinder ?? "");
@@ -347,13 +349,13 @@ export default function CompteForm({ profile, matchedMissions = [], souscription
         {/* Île du compte (section 376) — distincte de la zone géographique ci-dessus, qui dit
             d'où l'on vient : ici, le tableau d'annonces que l'on voit et où l'on publie. */}
         <div>
-          <label className="block text-xs font-medium text-gray-500 mb-1">Votre île (annonces que vous voyez et publiez)</label>
+          <label className="block text-xs font-medium text-gray-500 mb-1">Votre {motTerritoire} (annonces que vous voyez et publiez)</label>
           <select
             value={territoire}
             onChange={e => setTerritoire(e.target.value as Territoire)}
             className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-kine-400"
           >
-            {TERRITOIRES.map(t => <option key={t} value={t}>{LIBELLE_TERRITOIRE[t]}</option>)}
+            {territoires.map(t => <option key={t} value={t}>{LIBELLE_TERRITOIRE[t]}</option>)}
           </select>
           <label className="mt-2 flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
             <input
@@ -362,7 +364,10 @@ export default function CompteForm({ profile, matchedMissions = [], souscription
               onChange={e => setVoirAutreTerritoire(e.target.checked)}
               className="w-4 h-4 rounded accent-kine-600"
             />
-            Voir aussi les annonces de la {LIBELLE_TERRITOIRE[TERRITOIRES.find(t => t !== territoire)!]}
+            {/* Trois territoires (décision JC 18/12) : « les autres », Antilles et Guyane ensemble. */}
+            {territoires.length > 2
+              ? "Voir aussi les annonces des autres territoires"
+              : `Voir aussi les annonces de la ${LIBELLE_TERRITOIRE[territoires.find(t => t !== territoire) ?? "GUADELOUPE"]}`}
           </label>
           {territoire !== profile.territoire && (
             <p className="text-xs text-gray-400 mt-1">Vos annonces déjà publiées restent en {LIBELLE_TERRITOIRE[profile.territoire]} ; les suivantes seront publiées en {LIBELLE_TERRITOIRE[territoire]}.</p>

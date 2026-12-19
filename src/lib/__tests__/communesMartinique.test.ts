@@ -56,7 +56,8 @@ test("chacun son île : un compte antérieur ne voit que la Guadeloupe", () => {
   assert.deepEqual(territoiresVus({}), ["GUADELOUPE"]);
   assert.deepEqual(territoiresVus({ territoire: "GUADELOUPE", voirAutreTerritoire: false }), ["GUADELOUPE"]);
   assert.deepEqual(territoiresVus({ territoire: "MARTINIQUE" }), ["MARTINIQUE"]);
-  assert.deepEqual(territoiresVus({ territoire: "MARTINIQUE", voirAutreTerritoire: true }), ["MARTINIQUE", "GUADELOUPE"]);
+  // « Voir aussi les autres territoires » (18/12) : la Guyane en fait partie.
+  assert.deepEqual(territoiresVus({ territoire: "MARTINIQUE", voirAutreTerritoire: true }), ["MARTINIQUE", "GUADELOUPE", "GUYANE"]);
   assert.equal(territoireDe(undefined), "GUADELOUPE");
   assert.equal(territoireDe("METROPOLE"), "GUADELOUPE");
 });

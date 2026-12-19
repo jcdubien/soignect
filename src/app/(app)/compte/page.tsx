@@ -4,8 +4,9 @@ import { ACTIVE_MATCH_STATUSES } from "@/lib/feedFilters";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import CompteForm from "./CompteForm";
-import { isFreeAccessMode } from "@/lib/platform";
+import { isFreeAccessMode, isGuyaneOuverte } from "@/lib/platform";
 import { souscriptionEnLigneOuverte } from "@/lib/tarifsPartenaire";
+import { TERRITOIRES, territoiresOuverts } from "@/lib/communes";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,7 @@ export default async function ComptePage({ searchParams }: { searchParams: Promi
   });
 
   if (!profile) redirect("/login");
+  const guyaneOuverte = await isGuyaneOuverte();
 
   // Pour REMPLACANT : charger les missions matchées pour la timeline
   let matchedMissions: {
@@ -157,7 +159,13 @@ export default async function ComptePage({ searchParams }: { searchParams: Promi
           <span className="text-kine-700 font-medium shrink-0">Ouvrir →</span>
         </Link>
       </div>
-      <CompteForm profile={profile} matchedMissions={matchedMissions} souscriptionOuverte={souscriptionEnLigneOuverte(await isFreeAccessMode())} />
+      <CompteForm
+        profile={profile}
+        matchedMissions={matchedMissions}
+        souscriptionOuverte={souscriptionEnLigneOuverte(await isFreeAccessMode())}
+        // Guyane proposée une fois ouverte, ou au compte qui y est déjà (18/12).
+        territoires={TERRITOIRES.filter((t) => territoiresOuverts(guyaneOuverte).includes(t) || t === profile.territoire)}
+      />
     </>
   );
 }

@@ -146,15 +146,28 @@ const LIEUX_MARTINIQUE: [string, string][] = [
   ["Guadeloupe", "Martinique"],
 ];
 
-/** Un texte d'exemple pour l'île du compte. Guadeloupe : inchangé. */
+// Guyane (18/12) — même principe : le littoral de Cayenne tient le rôle de Grande-Terre.
+const LIEUX_GUYANE: [string, string][] = [
+  ["le Sud Grande-Terre (Sainte-Anne, Le Gosier)", "le Centre littoral (Remire-Montjoly, Matoury)"],
+  ["sur Grande-Terre", "sur l'île de Cayenne"],
+  ["Pointe-à-Pitre", "Cayenne"],
+  ["à Sainte-Anne", "à Kourou"],
+  ["aux Abymes", "à Matoury"],
+  ["Guadeloupe", "Guyane"],
+];
+
+const LIEUX_PAR_TERRITOIRE: Record<string, [string, string][]> = { MARTINIQUE: LIEUX_MARTINIQUE, GUYANE: LIEUX_GUYANE };
+
+/** Un texte d'exemple pour le territoire du compte. Guadeloupe : inchangé. */
 export function pourIle(texte: string, territoire?: string | null): string {
-  if (territoire !== "MARTINIQUE") return texte;
-  return LIEUX_MARTINIQUE.reduce((t, [de, vers]) => t.split(de).join(vers), texte);
+  const lieux = territoire ? LIEUX_PAR_TERRITOIRE[territoire] : undefined;
+  if (!lieux) return texte;
+  return lieux.reduce((t, [de, vers]) => t.split(de).join(vers), texte);
 }
 
 /** Les exemples d'une profession, pour l'île du compte. */
 export function exemplesPourIle(profession: Profession, territoire?: string | null): ExemplesPublication {
   const e = exemplesPour(profession);
-  if (territoire !== "MARTINIQUE") return e;
+  if (!territoire || !LIEUX_PAR_TERRITOIRE[territoire]) return e;
   return JSON.parse(pourIle(JSON.stringify(e), territoire)) as ExemplesPublication;
 }

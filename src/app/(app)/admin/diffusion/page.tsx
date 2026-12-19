@@ -2,12 +2,13 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import ShareActions from "@/components/share/ShareActions";
-import { PAGES_PUBLIEES, cheminPage, cleTracePage } from "@/lib/pagesDiffusion";
+import { PAGES_PUBLIEES, PAGES_GUYANE, cheminPage, cleTracePage } from "@/lib/pagesDiffusion";
 import { INSTANCES_EMBED, cheminEmbed, cleTraceEmbed } from "@/lib/embedTerritoire";
 import { ZONE_LABELS } from "@/lib/communes";
 import { etatJetonPage } from "@/lib/facebookPage";
 import { fmtDayYear } from "@/lib/dates";
 import { exigerAdmin } from "@/lib/exigerAdmin";
+import { isGuyaneOuverte } from "@/lib/platform";
 
 export const dynamic = "force-dynamic";
 
@@ -26,12 +27,14 @@ export const dynamic = "force-dynamic";
 const PAGES = [
   // Toutes les pages publiées — kinés, infirmiers, aides-soignants (sections 299, 304). Une
   // entrée du registre suffit ; le groupe vient de la profession, pas d'une liste recopiée.
-  ...PAGES_PUBLIEES.map(({ porte, profession, territoire }) => ({
+  // Guyane (18/12) : listée d'avance, marquée « fermée » tant que l'interrupteur est éteint.
+  ...[...PAGES_PUBLIEES, ...PAGES_GUYANE].map(({ porte, profession, territoire }) => ({
     groupe: profession.courtPluriel.charAt(0).toUpperCase() + profession.courtPluriel.slice(1),
     chemin: cheminPage(porte, profession, territoire),
     titre: `${porte.libelle} · ${profession.court} — ${territoire.nom}`,
     sousTitre: porte.cible,
     trace: cleTracePage(porte, profession, territoire),
+    guyane: territoire.ile === "GUYANE",
   })),
   // Modules embarquables (section 208) — pas des pages de campagne, mais tracés de la même
   // façon. DÉRIVÉS du registre depuis le 20/08, comme les portes juste au-dessus : l'entrée
@@ -61,6 +64,7 @@ export default async function AdminDiffusionPage() {
   // est le jeton à l'instant où on le regarde. Un appel Graph borné à 6 s, sur une page
   // d'administration consultée quelques fois par mois.
   const jeton = await etatJetonPage();
+  const guyaneOuverte = await isGuyaneOuverte();
 
   // Entonnoir (22/10) : ouvertures de l'inscription et inscriptions abouties, par provenance.
   // La clé `src` d'un bouton de page est la clé de trace de la page (cleTracePage) ; l'offre
@@ -190,7 +194,12 @@ export default async function AdminDiffusionPage() {
             <div key={p.chemin} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
               <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
                 <div className="min-w-0">
-                  <h2 className="font-bold text-gray-800">{p.titre}</h2>
+                  <h2 className="font-bold text-gray-800">
+                    {p.titre}
+                    {"guyane" in p && p.guyane === true && !guyaneOuverte && (
+                      <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 align-middle">fermée — Guyane non ouverte</span>
+                    )}
+                  </h2>
                   <p className="text-xs text-gray-400 mt-0.5">{p.sousTitre}</p>
                 </div>
                 <a

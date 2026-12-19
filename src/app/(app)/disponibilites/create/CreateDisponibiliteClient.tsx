@@ -952,7 +952,9 @@ export default function CreateDisponibiliteClient({
         {/* ── Diffusion sur la Page Facebook (section 234) ──
              Placée AVANT le bouton de publication et dite en clair : votre nom et vos dates
              partiront sur une page publique. C'est un acte distinct de publier ici, où le
-             lecteur est un professionnel connecté. Décochable, sans conséquence sur le reste. ── */}
+             lecteur est un professionnel connecté. Décochable, sans conséquence sur le reste.
+             Masquée en Guyane (18/12) : pas de page Facebook pour elle, l'API ne publie pas. ── */}
+        {territoire !== "GUYANE" && (
         <label className="flex items-start gap-3 cursor-pointer select-none rounded-xl border border-gray-200 px-4 py-3 hover:border-kine-300 transition">
           <input
             type="checkbox"
@@ -968,6 +970,7 @@ export default function CreateDisponibiliteClient({
             </span>
           </span>
         </label>
+        )}
 
         <label className="flex items-center gap-3 cursor-pointer select-none rounded-xl border border-gray-200 px-4 py-3 hover:border-kine-300 transition">
           <input

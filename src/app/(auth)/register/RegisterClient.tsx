@@ -46,16 +46,18 @@ const BIO_STARTERS_CANDIDATE = ["Je suis…", "Je cherche…", "J'aspire à…"]
 const BIO_STARTERS_TITULAIRE = ["Je propose…"] as const;           // cabinet libéral (singulier)
 const BIO_STARTERS_STRUCTURE = ["Nous proposons…"] as const;       // établissement employeur (pluriel)
 
-export default function RegisterPage() {
+export default function RegisterPage({ territoires = TERRITOIRES.filter((t) => t !== "GUYANE") }: { territoires?: Territoire[] }) {
   // Suspense requis car RegisterForm lit useSearchParams (section 3)
   return (
     <Suspense fallback={null}>
-      <RegisterForm />
+      <RegisterForm territoires={territoires} />
     </Suspense>
   );
 }
 
-function RegisterForm() {
+// `territoires` : ceux ouverts au public (territoiresOuverts, 18/12) — la Guyane n'y entre qu'une
+// fois PlatformConfig.guyaneOuverte allumé.
+function RegisterForm({ territoires }: { territoires: Territoire[] }) {
   const searchParams = useSearchParams();
   const rawReturnTo = searchParams.get("return_to");
   // Invitation à rejoindre un poste (section 187) : le lien reçu par email porte un token.
@@ -146,7 +148,12 @@ function RegisterForm() {
   const [profession, setProfession] = useState<string>(professionInitiale);
   // Île du compte (section 376) : Guadeloupe par défaut, ou celle d'une page d'entrée
   // (`?territoire=MARTINIQUE`).
-  const [territoire, setTerritoire] = useState<Territoire>(territoireDe(searchParams.get("territoire")));
+  const [territoire, setTerritoire] = useState<Territoire>(() => {
+    const t = territoireDe(searchParams.get("territoire"));
+    return territoires.includes(t) ? t : "GUADELOUPE";
+  });
+  // « île » tant qu'il n'y a que les Antilles ; « territoire » dès que la Guyane est proposée.
+  const motTerritoire = territoires.includes("GUYANE") ? "territoire" : "île";
   const salarieSeul = contratFourniParEmployeur(profession);
   // Notifications (section 50-51)
   const [phoneCountry, setPhoneCountry] = useState("GP");
@@ -498,9 +505,9 @@ function RegisterForm() {
 
                 {/* Île du compte (section 376) : chacun voit d'abord les annonces de son île. */}
                 <div>
-                  <span className="block text-xs font-medium text-gray-600 mb-1">Votre île</span>
-                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Votre île">
-                    {TERRITOIRES.map((t) => (
+                  <span className="block text-xs font-medium text-gray-600 mb-1">Votre {motTerritoire}</span>
+                  <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${territoires.length}, minmax(0, 1fr))` }} role="radiogroup" aria-label={`Votre ${motTerritoire}`}>
+                    {territoires.map((t) => (
                       <button
                         key={t}
                         type="button"

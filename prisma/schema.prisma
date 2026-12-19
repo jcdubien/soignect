@@ -523,12 +523,19 @@ enum ZoneGeographique {
   MARTINIQUE_CENTRE
   MARTINIQUE_NORD
   MARTINIQUE_SUD
+  // Guyane (18/12) — CACL, CCDS, CCOG, CCEG
+  GUYANE_CENTRE_LITTORAL
+  GUYANE_SAVANES
+  GUYANE_OUEST
+  GUYANE_EST
 }
 
 // Tableau d'annonces d'un compte ou d'une annonce (section 376). Distinct de Region (provenance).
 enum Territoire {
   GUADELOUPE
   MARTINIQUE
+  // Ouverte au public par PlatformConfig.guyaneOuverte (18/12) — voir lib/communes.
+  GUYANE
 }
 
 // Correspondance commune → macro-zone — TABLE GÉNÉRÉE, NE JAMAIS L'ÉDITER À LA MAIN.
@@ -1076,6 +1083,9 @@ model PlatformConfig {
   // Mise en avant payante des postes salariés (03/11, étape 6). Éteint par défaut : tant qu'il
   // l'est, une mise en avant enregistrée n'a AUCUN effet dans le fil (lib/miseEnAvantPoste).
   miseEnAvantPosteSalarie Boolean  @default(false)
+  // Ouverture de la Guyane (18/12). Éteint : la Guyane n'est proposée nulle part au public
+  // (inscription, compte, pages de diffusion, sitemap) ; les tables la connaissent déjà.
+  guyaneOuverte           Boolean  @default(false)
   updatedAt               DateTime @updatedAt
 }
 

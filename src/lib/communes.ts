@@ -79,14 +79,50 @@ const INSEE_MARTINIQUE: Record<string, string> = {
   "Le Morne-Vert": "97233", "Bellefontaine": "97234",
 };
 
+// ── Guyane (18/12) ──────────────────────────────────────────────────────────────
+// Les 22 communes, regroupées par intercommunalité comme la Martinique : Centre littoral (CACL),
+// Savanes (CCDS), Ouest guyanais (CCOG), Est guyanais (CCEG) — 6 + 4 + 8 + 4. Codes et libellés :
+// COG INSEE au 1er janvier 2026 (département 973), relevés le 18/12 ; composition des
+// intercommunalités recoupée le même jour. Libellés INSEE tels quels, comme pour la Martinique
+// (« Remire-Montjoly », « Papaichton » sans accent) : ce sont ceux de CommuneAPL.
+const COMMUNES_GUYANE_PAR_ZONE = {
+  GUYANE_CENTRE_LITTORAL: ["Cayenne", "Matoury", "Remire-Montjoly", "Macouria", "Montsinéry-Tonnegrande", "Roura"],
+  GUYANE_SAVANES: ["Kourou", "Sinnamary", "Iracoubo", "Saint-Élie"],
+  GUYANE_OUEST: [
+    "Saint-Laurent-du-Maroni", "Mana", "Awala-Yalimapo", "Apatou", "Grand-Santi", "Papaichton",
+    "Maripasoula", "Saül",
+  ],
+  GUYANE_EST: ["Saint-Georges", "Régina", "Ouanary", "Camopi"],
+} as const;
+
+export const COMMUNES_GUYANE: string[] = Object.values(COMMUNES_GUYANE_PAR_ZONE).flat();
+
+const INSEE_GUYANE: Record<string, string> = {
+  "Régina": "97301", "Cayenne": "97302", "Iracoubo": "97303", "Kourou": "97304", "Macouria": "97305",
+  "Mana": "97306", "Matoury": "97307", "Saint-Georges": "97308", "Remire-Montjoly": "97309",
+  "Roura": "97310", "Saint-Laurent-du-Maroni": "97311", "Sinnamary": "97312",
+  "Montsinéry-Tonnegrande": "97313", "Ouanary": "97314", "Saül": "97352", "Maripasoula": "97353",
+  "Camopi": "97356", "Grand-Santi": "97357", "Saint-Élie": "97358", "Apatou": "97360",
+  "Awala-Yalimapo": "97361", "Papaichton": "97362",
+};
+
 // ── Territoires (section 376) ─────────────────────────────────────────────────────
 // Le TERRITOIRE est le tableau d'annonces auquel appartient un compte ou une annonce : chacun
 // voit d'abord le sien. Distinct de `Profile.region`, qui dit d'où vient la personne (un
 // remplaçant de métropole travaille en Guadeloupe). Saint-Martin et Saint-Barthélemy restent
 // sur le tableau de la Guadeloupe, comme avant.
-export type Territoire = "GUADELOUPE" | "MARTINIQUE";
-export const TERRITOIRES: Territoire[] = ["GUADELOUPE", "MARTINIQUE"];
-export const LIBELLE_TERRITOIRE: Record<Territoire, string> = { GUADELOUPE: "Guadeloupe", MARTINIQUE: "Martinique" };
+//
+// GUYANE (18/12) : connue de toutes les tables, mais ouverte au public seulement quand
+// l'interrupteur PlatformConfig.guyaneOuverte est allumé. TERRITOIRES les liste TOUS (lecture,
+// rangement, administration) ; un sélecteur ou une page publique passe par territoiresOuverts().
+export type Territoire = "GUADELOUPE" | "MARTINIQUE" | "GUYANE";
+export const TERRITOIRES: Territoire[] = ["GUADELOUPE", "MARTINIQUE", "GUYANE"];
+export const LIBELLE_TERRITOIRE: Record<Territoire, string> = { GUADELOUPE: "Guadeloupe", MARTINIQUE: "Martinique", GUYANE: "Guyane" };
+
+/** Territoires proposés au public : la Guyane seulement une fois ouverte (PlatformConfig). */
+export function territoiresOuverts(guyaneOuverte: boolean): Territoire[] {
+  return guyaneOuverte ? TERRITOIRES : TERRITOIRES.filter((t) => t !== "GUYANE");
+}
 
 // ── Macro-zones géographiques (section 138) ───────────────────────────────────
 // Union locale (pas d'import @prisma/client) pour rester utilisable côté client.
@@ -104,7 +140,11 @@ export type ZoneGeo =
   | "SAINT_BARTHELEMY"
   | "MARTINIQUE_CENTRE"
   | "MARTINIQUE_NORD"
-  | "MARTINIQUE_SUD";
+  | "MARTINIQUE_SUD"
+  | "GUYANE_CENTRE_LITTORAL"
+  | "GUYANE_SAVANES"
+  | "GUYANE_OUEST"
+  | "GUYANE_EST";
 
 // Ordre d'affichage (Centre en tête, îles du Sud/annexes en fin).
 export const ZONE_ORDER: ZoneGeo[] = [
@@ -121,7 +161,8 @@ export const ZONE_ORDER: ZoneGeo[] = [
 ];
 // ZONE_ORDER reste la liste de la Guadeloupe (ses lecteurs n'en connaissent pas d'autre).
 export const ZONES_MARTINIQUE: ZoneGeo[] = ["MARTINIQUE_CENTRE", "MARTINIQUE_NORD", "MARTINIQUE_SUD"];
-export const ZONES_PAR_TERRITOIRE: Record<Territoire, ZoneGeo[]> = { GUADELOUPE: ZONE_ORDER, MARTINIQUE: ZONES_MARTINIQUE };
+export const ZONES_GUYANE: ZoneGeo[] = ["GUYANE_CENTRE_LITTORAL", "GUYANE_SAVANES", "GUYANE_OUEST", "GUYANE_EST"];
+export const ZONES_PAR_TERRITOIRE: Record<Territoire, ZoneGeo[]> = { GUADELOUPE: ZONE_ORDER, MARTINIQUE: ZONES_MARTINIQUE, GUYANE: ZONES_GUYANE };
 
 export const ZONE_LABELS: Record<ZoneGeo, string> = {
   CENTRE_CAP_EXCELLENCE: "Centre / Cap Excellence",
@@ -137,6 +178,10 @@ export const ZONE_LABELS: Record<ZoneGeo, string> = {
   MARTINIQUE_CENTRE:     "Centre (CACEM)",
   MARTINIQUE_NORD:       "Nord (Cap Nord)",
   MARTINIQUE_SUD:        "Sud (Espace Sud)",
+  GUYANE_CENTRE_LITTORAL: "Centre littoral (Cayenne)",
+  GUYANE_SAVANES:         "Savanes (Kourou)",
+  GUYANE_OUEST:           "Ouest (Saint-Laurent)",
+  GUYANE_EST:             "Est (Saint-Georges)",
 };
 
 // Mapping figé commune → zone (section 138). Clés = chaînes EXACTES de
@@ -190,6 +235,10 @@ export const COMMUNE_ZONE: Record<string, ZoneGeo> = {
   // Martinique — voir COMMUNES_MARTINIQUE_PAR_ZONE (intercommunalités)
   ...Object.fromEntries(
     (Object.entries(COMMUNES_MARTINIQUE_PAR_ZONE) as [ZoneGeo, readonly string[]][]).flatMap(([zone, cs]) => cs.map((c) => [c, zone])),
+  ),
+  // Guyane — voir COMMUNES_GUYANE_PAR_ZONE (intercommunalités)
+  ...Object.fromEntries(
+    (Object.entries(COMMUNES_GUYANE_PAR_ZONE) as [ZoneGeo, readonly string[]][]).flatMap(([zone, cs]) => cs.map((c) => [c, zone])),
   ),
 };
 
@@ -277,6 +326,8 @@ export const COMMUNE_INSEE: Record<string, string | null> = {
   // « Sainte-Anne (Martinique) » : la Guadeloupe a aussi sa Sainte-Anne, déjà portée par des
   // annonces sous ce libellé nu. Cas 1 ci-dessus, dans l'autre sens.
   ...INSEE_MARTINIQUE,
+  // Guyane (973) — COG INSEE 2026.
+  ...INSEE_GUYANE,
 };
 
 /** Code INSEE d'un libellé de commune produit. `null` si le libellé est inconnu OU s'il ne
@@ -397,6 +448,7 @@ export function libellesDuCode(code: string): string[] {
 export const COMMUNES_PAR_TERRITOIRE: Record<Territoire, string[]> = {
   GUADELOUPE: COMMUNES_GUADELOUPE,
   MARTINIQUE: COMMUNES_MARTINIQUE,
+  GUYANE: COMMUNES_GUYANE,
 };
 
 /** Territoire d'un libellé de commune produit ; `null` si le libellé est inconnu. */
@@ -406,13 +458,16 @@ export function territoireDeCommune(commune?: string | null): Territoire | null 
 }
 
 export function territoireDeZone(zone: ZoneGeo): Territoire {
-  return ZONES_MARTINIQUE.includes(zone) ? "MARTINIQUE" : "GUADELOUPE";
+  if (ZONES_MARTINIQUE.includes(zone)) return "MARTINIQUE";
+  if (ZONES_GUYANE.includes(zone)) return "GUYANE";
+  return "GUADELOUPE";
 }
 
-/** Lecture tolérante (session, colonne, paramètre) : tout ce qui n'est pas MARTINIQUE est la
- *  Guadeloupe — le défaut de la colonne et de tous les comptes antérieurs. */
+/** Lecture tolérante (session, colonne, paramètre) : une valeur inconnue est la Guadeloupe — le
+ *  défaut de la colonne et de tous les comptes antérieurs. Jusqu'au 18/12 la règle était « tout
+ *  ce qui n'est pas MARTINIQUE », qui aurait rangé la Guyane en Guadeloupe sans un bruit. */
 export function territoireDe(v?: string | null): Territoire {
-  return v === "MARTINIQUE" ? "MARTINIQUE" : "GUADELOUPE";
+  return v === "MARTINIQUE" || v === "GUYANE" ? v : "GUADELOUPE";
 }
 
 /** Libellé d'affichage d'une liste de zones : « Toute la Guadeloupe » / « Toute la Martinique »
@@ -424,8 +479,9 @@ export function libelleZones(zones: ZoneGeo[], territoire: Territoire): string {
     : zones.map((z) => ZONE_LABELS[z]).join(", ");
 }
 
-/** Territoires dont un compte voit les annonces (section 376) : le sien, plus l'autre île s'il a
- *  coché « voir aussi ». Tous les comptes antérieurs : Guadeloupe seule, comme avant. */
+/** Territoires dont un compte voit les annonces (section 376) : le sien, plus les autres s'il a
+ *  coché « voir aussi les autres territoires » (Antilles et Guyane ensemble, décision JC 18/12).
+ *  Tous les comptes antérieurs : Guadeloupe seule, comme avant. */
 export function territoiresVus(p: { territoire?: string | null; voirAutreTerritoire?: boolean | null }): Territoire[] {
   const sien = territoireDe(p.territoire);
   return p.voirAutreTerritoire ? [sien, ...TERRITOIRES.filter((t) => t !== sien)] : [sien];

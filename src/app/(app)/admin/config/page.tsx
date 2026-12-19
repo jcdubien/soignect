@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import ConfigToggle from "./ConfigToggle";
 import EnforceContractToggle from "./EnforceContractToggle";
 import MiseEnAvantToggle from "./MiseEnAvantToggle";
+import GuyaneToggle from "./GuyaneToggle";
 import { exigerAdmin } from "@/lib/exigerAdmin";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ export default async function AdminConfigPage() {
   const freeAccessMode = cfg?.freeAccessMode ?? true;
   const enforceContractProfile = cfg?.enforceContractProfile ?? false;
   const miseEnAvantPosteSalarie = cfg?.miseEnAvantPosteSalarie ?? false;
+  const guyaneOuverte = cfg?.guyaneOuverte ?? false;
   const cabinetCount = await prisma.profile.count({ where: { type: "TITULAIRE" } });
 
   return (
@@ -28,6 +30,7 @@ export default async function AdminConfigPage() {
       <ConfigToggle initial={freeAccessMode} />
       <EnforceContractToggle initial={enforceContractProfile} />
       <MiseEnAvantToggle initial={miseEnAvantPosteSalarie} />
+      <GuyaneToggle initial={guyaneOuverte} />
     </div>
   );
 }

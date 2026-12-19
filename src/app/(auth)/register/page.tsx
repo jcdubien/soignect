@@ -1,5 +1,7 @@
 import RegisterClient from "./RegisterClient";
 import { tracerOuvertureInscription } from "@/lib/traceLanding";
+import { isGuyaneOuverte } from "@/lib/platform";
+import { territoiresOuverts } from "@/lib/communes";
 
 export const dynamic = "force-dynamic";
 
@@ -14,5 +16,5 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   await tracerOuvertureInscription({
     src: un(sp.src), type: un(sp.profileType), etablissement: un(sp.structure) === "1", profession: un(sp.profession),
   });
-  return <RegisterClient />;
+  return <RegisterClient territoires={territoiresOuverts(await isGuyaneOuverte())} />;
 }

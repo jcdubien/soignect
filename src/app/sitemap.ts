@@ -2,7 +2,8 @@ import { offreOuverteLe } from "@/lib/feedFilters";
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { appBaseUrl as baseUrl } from "@/lib/appUrl";
-import { PAGES_PUBLIEES, cheminPage } from "@/lib/pagesDiffusion";
+import { pagesPubliees, cheminPage } from "@/lib/pagesDiffusion";
+import { isGuyaneOuverte } from "@/lib/platform";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/",
     // Pages de diffusion, dérivées du registre (section 299) : la liste écrite à la main n'en
     // tenait que 3 sur 7, et une page ajoutée n'y serait jamais entrée.
-    ...PAGES_PUBLIEES.map((pg) => cheminPage(pg.porte, pg.profession, pg.territoire)),
+    ...pagesPubliees(await isGuyaneOuverte()).map((pg) => cheminPage(pg.porte, pg.profession, pg.territoire)),
     "/mentions-legales",
     "/confidentialite",
     "/cgu",
